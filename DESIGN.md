@@ -48,6 +48,7 @@ rounded:
   field: "10px 14px 9px 15px / 14px 9px 15px 10px"
   pill: "999px"
   focus: "6px"
+  tab: "10px 14px 0 0 / 9px 12px 0 0"
 spacing:
   xs: "0.4rem"
   sm: "0.6rem"
@@ -92,10 +93,26 @@ components:
     rounded: "50%"
     size: "44px"
   channel-card:
-    backgroundColor: "{colors.hemp-cream}"
+    backgroundColor: "{colors.avocado-blush}"
     textColor: "{colors.walnut-ink}"
     rounded: "{rounded.rink}"
     padding: "1.3rem 1.4rem 1.5rem"
+  on-air-pill:
+    backgroundColor: "{colors.dandelion-gold}"
+    textColor: "{colors.walnut-ink}"
+    rounded: "{rounded.pill}"
+    padding: "0.25rem 0.8rem 0.3rem 0.6rem"
+  links-tab:
+    backgroundColor: "{colors.walnut-ink}"
+    textColor: "{colors.hemp-cream}"
+    rounded: "{rounded.tab}"
+    padding: "0.3rem 1.1rem 0.15rem"
+  pick-button:
+    backgroundColor: "{colors.hemp-cream}"
+    textColor: "{colors.walnut-ink}"
+    rounded: "{rounded.wobble}"
+    padding: "0.35rem 1.1rem 0.45rem"
+    height: "52px"
   board-number:
     backgroundColor: "{colors.dandelion-gold}"
     textColor: "{colors.walnut-ink}"
@@ -120,6 +137,10 @@ components:
   night-band:
     backgroundColor: "{colors.indigo-dusk}"
     textColor: "{colors.hemp-cream}"
+  nav-bar-top:
+    backgroundColor: "{colors.hemp-cream}"
+    textColor: "{colors.walnut-ink}"
+    height: "44px"
   nav-bar-phone:
     backgroundColor: "{colors.walnut-ink}"
     textColor: "{colors.hemp-cream}"
@@ -127,7 +148,7 @@ components:
 
 # Design System: sk8 studio cover
 
-Scope: the cover only (the home page with its long road, the crate under `collections/`, the application form, the play page under `play/`, the radio under `radio/`, the 404). The older pages (`archive/`, `gallery/`, `terrasse/`, `forest/`, and the root `index.css`, `script.js`, `helper.js`) keep a legacy look and are out of scope. The studio and gallery design system in the repository root does not cover this site; the brand guide wins over the repo's old look.
+Scope: every page built on `cover.css`: the home page with its long road (`index.html`, plus `entrance.css`), the crate under `collections/` (boards and the application form), the radio under `radio/`, the play page under `play/` (plus `play.css`), the 404, and the nav they share (play, radio, crate). The older JS-built pages (`archive/`, `gallery/`, `terrasse/`, `forest/`, and the root `index.css`, `script.js`, `helper.js`) keep a legacy look and are out of scope. The studio and gallery design system in the repository root does not cover this site; the brand guide wins over the repo's old look.
 
 ## Overview
 
@@ -189,9 +210,9 @@ The dyes are listed in tonal ramps in the sidecar; the frontmatter is normative 
 ### Hierarchy
 - **Display** (400, clamp(3.4rem, 13vw, 8rem), 1): the page h1 in madder clay; on the crate and radio pages clamp(2.8rem, 10vw, 6rem), and on the home page's title row a smaller clamp(2.2rem, 9vw, 3.6rem) so the ride stays the hero.
 - **Headline** (400, clamp(2.4rem, 7vw, 4rem), 1): section h2 in madder clay, gold on the night band. Balanced wrapping.
-- **Title** (400, 1.5em, 1.15): h3; game ticket names clamp(1.6rem, 4vw, 2rem). Plaque names go back to bubble, in gold, at clamp(1.7rem, 6vw, 2.4rem). Board titles are 1.6em in clay; channel names clamp(1.8rem, 5vw, 2.6rem) in clay.
+- **Title** (400, 1.5em, 1.15): h3; game ticket names clamp(1.6rem, 4vw, 2rem). Plaque names go back to bubble, in gold, at clamp(1.7rem, 6vw, 2.4rem). Board titles are 1.6em in clay; channel names clamp(1.8rem, 5vw, 2.6rem) in clay, with the channel's description set after the name at 0.55em ("name - description").
 - **Body** (400, clamp(1.2rem, 1.05rem + 0.5vw, 1.4rem), 1.5): everything else; lead paragraphs are 1.25em at 1.35. Paragraphs max 62ch with pretty wrapping.
-- **Label** (400, 0.875rem, 0.02em, lowercase): Silkscreen on ride readouts, the ribbon's stops (0.68rem), "two ways in" (0.8rem), dress-up legends, board numbers (1rem), item counters, the on-air line, the dial's station line, eyebrows and the back-to-games chip. The ride's help line returns to Patrick Hand at 1rem.
+- **Label** (400, 0.875rem, 0.02em, lowercase): Silkscreen on ride readouts, the ribbon's stops (0.68rem), "two ways in" (0.8rem), dress-up legends, board numbers (1rem), item counters, the on-air line, the dial's station line, eyebrows and the back-to-games chip. The ride's help line returns to Patrick Hand at 1rem. The doors' heading ("two ways in") and "your road in" are Silkscreen at 0.8rem.
 
 ### Named Rules
 **The Lowercase Voice Rule.** Copy is lowercase, short and plain: "a space where you are free to play." Labels are never uppercased.
@@ -202,7 +223,7 @@ The dyes are listed in tonal ramps in the sidecar; the frontmatter is normative 
 
 A single centred column, max 1080px (`--wide`), with a fluid side gutter of clamp(16px, 5vw, 48px) (`--edge`). Sections pad clamp(2.5rem, 8vw, 5rem) vertically and are separated by a 3px dashed ink rule, except around the ride, the game tickets and the night band. The night band runs full width with its content held to the same 1080px.
 
-The home page is its own narrower column: 880px, widening to 1400px from 900px up, with the title and lead on one baseline row. Below them, the distance ribbon, the rink and its help bar all take the rink's exact width (a whole-number multiple of the canvas, centred), so no pixel column is ever stretched unevenly. When the road ends, the ride bar gives way to "two ways in": two plaques side by side (a two-column grid at every width, 12px gap), each hung from the doorway on a 3px ink string, then the "your road in" strip and "ride again". There is no footer. The play page's game tickets are a two-column grid, a single column from 700px down. Two breakpoints: 700px (the nav moves to the bottom bar, grids stack) and 520px (the ride's world grows from 60 to 90 pixels tall, plaques tighten). The top bar is sticky, 3px ink underline, with nav links at least 44px tall; below 700px the nav becomes a bar fixed to the screen bottom. Route any new sticky offset through the 5rem scroll padding already set.
+The home page is its own narrower column: 880px, widening to 1400px from 900px up, with the title and lead on one baseline row. Below them, the distance ribbon, the rink and its help bar all take the rink's exact width (a whole-number multiple of the canvas, centred), so no pixel column is ever stretched unevenly. When the road ends, the ride bar gives way to "two ways in": two plaques side by side (a two-column grid at every width, 12px gap), each hung from the doorway on a 3px ink string, then the "your road in" strip and "ride again". There is no footer. The play page's game tickets are a two-column grid, a single column from 700px down; once a game is open its section widens to 1400px from 900px up. The radio is a single stacked column: dial, then channel card, which splits into head and links side by side from 700px. Two breakpoints matter most: 700px (at and below it the nav moves to the bottom bar and grids stack) and 520px (the home ride's world grows from 60 to 90 pixels tall, plaques tighten); 900px only widens the home and play columns. The top bar is sticky, 3px ink underline, with nav links at least 44px tall; below 700px the nav becomes a bar fixed to the screen bottom. Route any new sticky offset through the 5rem scroll padding already set.
 
 Touch targets are at least 44px (chips, nav links, summary, back-to-games chip, fields 52px). Spacing is rem-based and tight: 0.4, 0.6, 1, 1.5rem gaps do most of the work.
 
@@ -231,7 +252,8 @@ Hand-cut and tactile: thick walnut-ink lines, wobbly cut-paper corners, stickers
 - **Light (on the night band):** dandelion gold fill, ink text; hover flips to cream fill with ink text. Used for "send it in".
 - **Quiet button:** no fill, underlined, 1rem hand type at 80% ink, clay on hover, 44px tall ("skip the ride", "ride again").
 - **Text button:** no fill, underlined, in pixel type ("wash the path clean", "try again").
-- **Dial steps:** gold circles with a 3px ink line, 44px, ◀ ▶; dimmed to half when there is nowhere to turn.
+- **Dial steps:** gold circles with a 3px ink line, 44px, ◀ ▶; they tilt -2deg on hover or focus and dim to half when there is nowhere to turn.
+- **Throw buttons (play, rock paper scissors):** cream, 2px ink line, wobble corners (mirrored on every second one), 52px tall, an emoji then the element's name; they tilt -2deg on hover and press to ink fill with cream text. A won round is a gold patch, 2px ink line, tipped -1.5deg.
 
 ### Chips
 - **Style:** 2px ink border, wobble corners, min 44px tall, radio-driven.
@@ -241,7 +263,7 @@ Hand-cut and tactile: thick walnut-ink lines, wobbly cut-paper corners, stickers
 - **Plaques (the two ways in):** the home page's doors. Ink cards, 3px ink line, wobble corners, at least 12rem tall: a dyed band across the top (clay for tourist, dusk for purist) over a thin cream stripe, both hard stops; the name in gold bubble type, a cream line of what is behind the door, and a gold wavy-underlined way in at the foot. A ride that carried scraps pins them along the tourist plaque's foot in their own colours.
 - **Game tickets (play):** one per game, two side by side (stacked below 700px). A cream ticket, 3px ink line, the field wobble: a pixel "no. N" after a dye dot (2px ink ring), the name in Patrick Hand at clamp(1.6rem, 4vw, 2rem), the pitch; then a dyed stub (moss, ember) behind a 3px dashed ink tear line, the call to play ("take the board", "throw a hand") in pixel type reading bottom to top, cream on moss and ink on ember. The whole ticket is the link; it lifts 4px and tips 1deg on hover, still under reduced motion.
 - **Boards (the crate):** each a link on the radio card's blush wash: 3px ink line with the rink-style wobble, a gold numbered disc, a clay title in 1.6em (wavy-underlined on hover), a pixel meta line, and an "open →" cue appended in CSS.
-- **Channel card (the radio):** a blush wash (40% avocado blush into hemp cream) inside a 3px ink line with the rink wobble. The head: a gold pill "on air" (2px ink line) holding the ember lamp (a 12px circle, 2px ink line), the name in clay, a pixel "curated by", the playlist title in hand type (hidden without a title); the channel description is not shown. The links: an ink plaque tab lettered "links" in pixel type on the top edge of a cream ticket (3px ink line, the field wobble, solid 2px ink rules between cells), each cell one link at least 48px tall and 9rem wide, wavy clay underline, a ↗, a gold patch on hover. From 700px the head and the links sit side by side, split by a 2px dashed ink line, the links centred top to bottom; narrower they stack with the dashed line between. Then, across the foot, the why-note (cream while shut): the arrangement, each act under a 1.1rem pixel "act N: <name>" heading, any table in it ruled on every row and column (2px solid, the text colour) and scrolling sideways when wide.
+- **Channel card (the radio):** a blush wash (40% avocado blush into hemp cream) inside a 3px ink line with the rink wobble; it fades in over 0.15s when you turn the dial (none with reduced motion). The head: a gold pill "on air" (2px ink line) holding the ember lamp (a 12px circle, 2px ink line), the name in clay with the description after it, smaller, a pixel "curated by", the playlist title in hand type (hidden without a title). The links: an ink plaque tab lettered "links" in pixel type on the top edge of a cream ticket (3px ink line, the field wobble, solid 2px ink rules between cells), each cell one link at least 48px tall and 9rem wide, wavy clay underline, a ↗, a gold patch on hover. From 700px the head and the links sit side by side, split by a 2px dashed ink line, the links centred top to bottom; narrower they stack with the dashed line between. Then, across the foot, the arrangement as a `details` why-note: shut, a cream strip with a 2px dashed ink line; open, the ink card with a gold summary; each act under a 1.1rem gold pixel "act N: <name>" heading, any table in it ruled on every row and column (2px solid, the text colour) and scrolling sideways when wide.
 - **Why-note:** ink fill, cream text, gold headings, wobble corners; it states why a board's items belong together.
 - **Items:** 2px ink line, mirrored wobble, a pixel counter on the left; unseen items are dashed. A note's text sits on an avocado-blush patch.
 - **Shadow Strategy:** none; see Elevation & Depth.
@@ -253,10 +275,10 @@ Hand-cut and tactile: thick walnut-ink lines, wobbly cut-paper corners, stickers
 - **Honeypot:** a field off-screen, out of tab order and hidden from assistive tech.
 
 ### Navigation
-Sticky top bar: cream, 3px ink underline, logo (30x40) and "sk8 studio" in bubble type in clay on the left, links on the right in 1.05rem Patrick Hand. Every page has the same three links, "play", "radio", "crate"; the current page's link wears the wavy underline. On the home page, while a channel is on air and the ride shows the studio, the *radio* link blinks a gold pill (1.2s, stepped); with reduced motion it holds the gold still. Below 700px the links leave the bar for an ink bar fixed to the screen bottom (cream links, spread evenly). Hover is a 2px wavy underline. A skip link slides in from the top.
+Sticky top bar: cream, 3px ink underline, logo (30x40) and "sk8 studio" in bubble type in clay on the left, links on the right in 1.05rem Patrick Hand. Every page has the same three links, "play", "radio", "crate"; the current page's link wears the wavy underline. On the home page, while a channel is on air and the ride shows the studio, the *radio* link is a gold pill that blinks for 5 seconds (four stepped 1.25s beats), then holds still, and does not blink again when the studio returns to view; with reduced motion it holds the gold from the start. At 700px and below the links leave the bar for an ink bar fixed to the screen bottom (cream links, spread evenly). Hover is a 2px wavy underline. A skip link slides in from the top.
 
 ### The Radio Dial
-On `/radio/`: the two dial steps either side of an ink wobble strip holding one cream tick per on-air channel; the current one is a taller ember tick. A pixel line under it names the station. The arrow keys turn it too. The channel card sits below. The dial only appears with two or more channels.
+On `/radio/`: the two dial steps either side of an ink wobble strip holding one cream tick per on-air channel, each tick a 44px button (it grows taller on hover or focus, with a cream focus ring); a taller ember mark slides under the current one (0.15s, still with reduced motion). A pixel line under it names the station. The arrow keys turn it too, and the address remembers the station. The channel card sits below. The dial only appears with two or more channels.
 
 ### The Ride (signature component)
 Two rides share one sprite and one set of rules. Both draw at whole pixels with `image-rendering: pixelated` (crisp-edges as the fallback) inside a button with a 3px ink line and the rink wobble.
@@ -266,7 +288,7 @@ Two rides share one sprite and one set of rules. Both draw at whole pixels with 
 - **Light is the clock** (small ride): the sky follows how far you have ridden (900px per day): sunrise on avocado blush (to 20%), midday on hemp cream (to 60%), dusk on onion ember (to 80%), night on indigo dusk with a cream line. A 4px sun (gold at midday, clay otherwise) or a cream moon crosses the sky. Time moves only when you ride, and the current phase is printed in pixel type beside "time".
 - **Dandelion traces:** ride in steady rhythm and flow reaches 0.6; dandelions (moss stem, gold head, ember at midday) are left on the path, kept at least 6px apart, off the bridge, and stored locally so they are there next lap and next visit. "wash the path clean" removes them with 8 seconds to "bring them back".
 - **Flow trail:** a trail behind the skater lengthens with flow, dotted in clay (cream at night) and turning solid, two rows deep and gold at flow 0.6. Mashing stumbles; bridge posts over the creek pulse gold on the beat you keep.
-- **Reduced motion:** with `prefers-reduced-motion` the sprite steps at five pictures a second instead of ten, the creek shimmer stops, a stumble recolours the line to ember instead of shaking, and smooth scroll and hover transitions turn off. On the long road the arrival cuts straight to the settled scene (lamps lit, guests in place), the tower's waves hold still, and the nav's on-air link holds its gold.
+- **Reduced motion:** with `prefers-reduced-motion` the sprite steps at five pictures a second instead of ten, the creek shimmer stops, a stumble recolours the line to ember instead of shaking, and smooth scroll and hover transitions turn off. On the long road the arrival cuts straight to the settled scene (lamps lit, guests in place), the tower's waves hold still, the dial's mark and the channel card's fade turn off, and the nav's on-air link holds its gold.
 - **Access:** the canvas is hidden from screen readers; the button reads "kick bushsk8r", and polite status lines announce stages, light changes and dandelions in words. Space and Enter kick; "skip the ride" goes straight to the doors.
 
 ## Do's and Don'ts
