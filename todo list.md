@@ -200,8 +200,8 @@ The public read and the D8 checks must agree on what "visible" means, so both go
 ## 6. Existing sk8labs issues (any time)
 
 From the Known issues table in [README.md](README.md):
-- [ ] `netlify/functions/play.js` 500s on `fire`, `water` or a missing element.
-- [ ] `forest/`: a missing `may_field_1.wav`, and `http://arweave.net` should be https.
+- [x] `netlify/functions/play.js` 500s on `fire`, `water` or a missing element. (removed: no page called it)
+- [ ] `forest/`: a missing `may_field_1.wav`. (`http://arweave.net` is now https)
 - [ ] Orphaned pages (`forest/`, `play/`, `archive/loop/`, `archive/recording/`): link them from somewhere, or retire them.
 - [ ] `bakery/vol_1` issue links are empty; the vol 0 jukebox section is empty.
 - [ ] Three copies of `helper.js`: consolidate before the collections pages add a fourth consumer.

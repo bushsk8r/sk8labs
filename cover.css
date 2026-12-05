@@ -1390,3 +1390,32 @@ main > section.nightBand {
 .linksList a::after {
   content: " ↗";
 }
+
+
+/* ---------- footer: the instagram link, on every page that wears the cover ---------- */
+
+footer.site {
+  display: flex;
+  justify-content: center;
+  max-width: var(--wide);
+  margin-inline: auto;
+  padding: 1.5rem var(--edge) 2rem;
+  border-top: 3px dashed var(--ink);
+}
+
+.insta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ink);
+}
+
+.insta svg {
+  display: block;
+}
+
+.insta:hover {
+  color: var(--clay);
+}

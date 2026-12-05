@@ -6,12 +6,19 @@ export const API = LOCAL.includes(location.hostname)
   ? "http://localhost:3001"
   : "https://api.sk8.studio";
 
+// how long a page waits for the API before giving up (a timeout reads as status 0).
+const READ_TIMEOUT_MS = 10000;
+const WRITE_TIMEOUT_MS = 15000;
+
 // resolves to the parsed JSON, or throws an Error with `.status`
-// (0 = the network never answered).
+// (0 = the network never answered, or not in time).
 export async function getJSON(path) {
   let res;
   try {
-    res = await fetch(`${API}${path}`, { credentials: "omit" });
+    res = await fetch(`${API}${path}`, {
+      credentials: "omit",
+      signal: AbortSignal.timeout(READ_TIMEOUT_MS),
+    });
   } catch {
     throw Object.assign(new Error("network"), { status: 0 });
   }
@@ -20,11 +27,16 @@ export async function getJSON(path) {
       status: res.status,
     });
   }
-  return res.json();
+  try {
+    return await res.json();
+  } catch {
+    // the body stalled past the time limit, or wasn't JSON
+    throw Object.assign(new Error("network"), { status: 0 });
+  }
 }
 
 // resolves to the parsed JSON, or throws an Error with `.status` and, when the
-// API sent one, `.body` ({ error, code, issues }). status 0 = no answer.
+// API sent one, `.body` ({ error, code, issues }). status 0 = no answer (or not in time).
 export async function postJSON(path, data) {
   let res;
   try {
@@ -33,6 +45,7 @@ export async function postJSON(path, data) {
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
+      signal: AbortSignal.timeout(WRITE_TIMEOUT_MS),
     });
   } catch {
     throw Object.assign(new Error("network"), { status: 0 });

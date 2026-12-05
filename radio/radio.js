@@ -14,13 +14,18 @@ function siteOf(href) {
 
 const isUrl = (t) => /^https?:\/\//i.test(t);
 
+// only a web address (http or https) becomes a link; anything else is dropped.
+function webUrl(href) {
+  try { return ["http:", "https:"].includes(new URL(href).protocol); } catch { return false; }
+}
+
 function linksList(html) {
   if (typeof html !== "string" || !html) return [];
-  const box = document.createElement("div");
-  box.innerHTML = html;
+  // DOMParser builds an inert document: nothing in it loads or runs, unlike innerHTML
+  const box = new DOMParser().parseFromString(html, "text/html");
   const rows = [];
   for (const tr of box.querySelectorAll("tbody tr")) {
-    const links = [...tr.querySelectorAll("a[href]")];
+    const links = [...tr.querySelectorAll("a[href]")].filter((a) => webUrl(a.href));
     if (!links.length) continue;
     // a bare url is no name: the row's plain cell ("Morning") names it, else its site
     const plain = [...tr.cells].find((td) => !td.querySelector("a") && td.textContent.trim());
