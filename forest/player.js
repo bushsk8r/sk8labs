@@ -44,7 +44,7 @@ const trackList = document.getElementById("selectAudio");
 
 //update audio source and file desctiption
 function updatePlayer(fileNum) {
-    player.src = `http://arweave.net/${audioObj[fileNum].location}`;
+    player.src = `https://arweave.net/${audioObj[fileNum].location}`;
     desc.textContent = audioObj[fileNum].description;
 }
 

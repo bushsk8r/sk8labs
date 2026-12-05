@@ -33,7 +33,7 @@ npx serve . -l 5500   # 5500 is in atelier/.env CORS_ORIGIN and studio_client NE
 
 Any static server works (`npx` itself wants Node; `.nvmrc` pins 24.22.1, as in the other three repos). Opening `index.html` from disk doesn't: the pages load `type="module"` scripts, which browsers refuse over `file://`.
 
-**Hosting: Netlify** (inferred — `netlify/functions/` sits at Netlify's default functions path, and there's no `netlify.toml`, so publish directory and function path are Netlify's defaults; presumably `main` auto-deploys). Most of the history is edits made through the GitHub web UI.
+**Hosting: Netlify** (inferred — `netlify/edge-functions/` sits at Netlify's default path, and there's no `netlify.toml`, so publish directory and function path are Netlify's defaults; presumably `main` auto-deploys). Most of the history is edits made through the GitHub web UI. Netlify publishes the whole repo, so `_redirects` answers 404 for the repo's own files (`README.md`, `DESIGN.md`, `todo list.md`, dotfiles, `netlify/`, the config files): add any new non-site file there.
 
 **Media lives on Arweave.** Every image, audio and video file is `https://arweave.net/<tx id>`, hard-coded in the page scripts. Nothing is served from the repo except the React bundle in `archive/recording/`.
 
@@ -48,11 +48,12 @@ sk8labs/
 ├── entrance.css · entrance.js · entrance-boot.js # home: the long road in, ending at the studio (doors, radio tower)
 ├── cover.js                           # the small endless ride on 404.html and collections/view.html
 ├── fonts/                             # self-hosted woff2 (Patrick Hand, Rubik Bubbles, Silkscreen) + OFL-*.txt
-├── img/                               # bushsk8r-logo.png, favicon-32.png, apple-touch-icon.png
+├── img/                               # bushsk8r-logo.v2.png, favicon-32.png, apple-touch-icon.png
 ├── api.js                             # fetch wrapper for the public API (base URL by hostname), postJSON
 ├── collections/                       # the crate: index.html + collections.js (list), view.html + view.js
 │                                      #   (one board, root-absolute paths), apply.js (application form)
 ├── _redirects · serve.json            # /collections/:slug -> view.html (Netlify, local `serve`)
+├── _headers                           # Netlify: CSP, HSTS, Permissions-Policy; a year's cache on fonts/ and img/
 ├── sitemap.xml · robots.txt · llms.txt # home + its links; Allow /, sitemap, a comment naming llms.txt; a plain-words guide for models (cover only, no API)
 ├── index.css                          # the old pages' styles — archive/, play/, terrasse/ (not the home page)
 ├── script.js                          # header()/footer() — footer mounts the gallery/footer rps game (terrasse/)
@@ -77,9 +78,7 @@ sk8labs/
 ├── bakery/                            # "the baked chronicles" zine
 │   ├── vol_0/                         # proof of concept — issues 1–5 (complete)
 │   └── vol_1/                         # sweat the technique — the croissant (issues not written)
-└── netlify/functions/
-    ├── hello.js                       # { message: "hello from sk8 studio" }
-    └── play.js                        # server-side rps agent: ?element=
+└── netlify/edge-functions/            # collection-meta.js (link previews, below)
 ```
 
 ---
@@ -104,7 +103,7 @@ sk8labs/
 
 ### The rps game
 
-Five elements: 🌊 > 🔥, 🔥 > [🪨🧻✂️], [🪨🧻✂️] > 🌊, and 🪨 > ✂️ > 🧻 > 🪨. The agent is weighted — fire 33%, rock/paper/scissors 11% each, water 34%. It exists three times: `gallery/footer/` (class-based, emoji elements; the one every old footer mounts), `play/elements.js` (the play page: hand-written markup, a rules table with the reason for each win, the score), and `netlify/functions/play.js` (server-side, three-element mode only).
+Five elements: 🌊 > 🔥, 🔥 > [🪨🧻✂️], [🪨🧻✂️] > 🌊, and 🪨 > ✂️ > 🧻 > 🪨. The agent is weighted — fire 33%, rock/paper/scissors 11% each, water 34%. It exists twice: `gallery/footer/` (class-based, emoji elements; the one every old footer mounts), `play/elements.js` (the play page: hand-written markup, a rules table with the reason for each win, the score).
 
 These are the elements the atelier API's agents are named after: paper writes, rock reads, water updates, fire deletes, scissors replaces.
 
@@ -119,24 +118,19 @@ The home ride plus a few things from the updated game design document. **Its own
 - **No words on the page.** The canvas shows no *kick / push / coast* words, and the help line (*click or press space to kick. keep a steady beat.*, *tap* on touch) is always visually hidden, kept for screen readers and the rink button's `aria-describedby`. The clock readout leaves after four circuits (it stays for screen readers). The only visible copy is the lead under the title: *sk8 through the day, find a flow to find friends*. The game design document's *words fall away* arc is not built.
 - **Board.** The rider picks it (sk8board, banana, loaf) from chips under the canvas; hair (*afro* / *not yet*) and *start a new forest* sit under *more*. **Not built:** board wear and lives, the bear and hostile encounters, hair locking, lean/carving and terrain zones, sound, stencils on the bridge, marked sections getting easier.
 
-### Netlify functions
-
-| Function | Call | Returns |
-|---|---|---|
-| `hello` | `GET /.netlify/functions/hello` | `{ message: "hello from sk8 studio" }` |
-| `play` | `GET /.netlify/functions/play?element=rock` | `{ message: "result: …" }` against a random classic-rps agent |
-
-`play.js` carries a fire/water mode and an `elementEmoji()` map that the handler never uses (it always passes mode `0`). No page calls either function yet.
-
 ---
 
 ## Conventions
 
-- **New pages are hand-written HTML** (the home page, the crate): the page reads without JS and its copy is edited in place. JS only for the ride, API fetches and forms. **Never put API strings into `innerHTML`** — `textContent`. Brand-guide palette and lettering (`D:\brand\`), not the studio's `DESIGN.md`. Fonts are self-hosted; the site calls no third party for them.
+- **New pages are hand-written HTML** (the home page, the crate): the page reads without JS and its copy is edited in place. JS only for the ride, API fetches and forms. **Never put API strings into `innerHTML`** (to pick apart API HTML, parse it with `DOMParser`, which loads and runs nothing) — `textContent`. Brand-guide palette and lettering (`D:\brand\`), not the studio's `DESIGN.md`. Fonts are self-hosted; the site calls no third party for them. **Files in `fonts/` and `img/` are cached for a year (`_headers`): a changed file gets a new name** (`bushsk8r-logo.v2.png`), never an edit in place.
 - **DOM from JS** (the older pages). They ship a near-empty `<header>/<nav>/<main>/<footer>` and a module that fills them through `helper.js`. `addToTag(tag, children, clear)` is the one render call; `clear` wipes the tag first. Selector state is a copy of the data with a `chosen` flag (`addChosen`/`setChosen`), re-rendered whole on every click.
 - **External links open in a new tab.** `createLink` (in every `helper.js` copy) sets `target="_blank" rel="noopener noreferrer"` when the href's origin differs from the page's; hand-written anchors to other sites carry the two attributes themselves.
 - **Lowercase voice**, emoji as punctuation, no framework. `forest/` and `archive/loop/` are the older pages: Tailwind utility classes against the compiled `styles.css`.
 - **Two copies of the helpers.** `gallery/helper.js` and `gallery/script.js` have drifted from the root ones. Edit the one the page imports.
+- **Hand copies — change both:** `radio/index.html` channel + `cover.css` ↔ the studio's `RadioPreview` + `radioPreview.css`; `entrance.js` (`DEER`/`COYOTE`) ↔ `play/forest.js`; `play/forest.js` ↔ `cover.js` (the sprite); the small `.ride` markup in `collections/view.html` and `404.html`; the nav in each page's `.top`. `GLYPH` holds only the letters in use.
+- **Design and plan:** `DESIGN.md` (+ `.impeccable/design.json`) here covers the cover pages only, not the root `DESIGN.md`; the brand guide (`D:\brand\`) wins over the repo's old look. The home page's purist door prints the keyword `welcome`, so production `GALLERY_KEYWORD` must be `welcome`; it never links the atelier or the API.
+- **Crawlers:** `sitemap.xml` = home + its own-site links; `robots.txt` names no path; `llms.txt` covers the cover only, never an API route, the studio or the studio pass.
+- **Local dev:** `http://localhost:5500` goes in `atelier/.env` `CORS_ORIGIN`, and `NEXT_PUBLIC_SK8_URL=http://localhost:5500` in `studio_client/.env.local`.
 
 ---
 
@@ -152,8 +146,7 @@ The plan is `../sk8labs-front-door-plan.md` (it supersedes §3 of `todo list.md`
 |---|---|---|
 | the crate | Empty until a purist makes a collection public; not yet seen on a real phone, with a visible image/audio/video artifact, or deployed | Content in the studio; plan §6 |
 | home → purist | The plaque prints the keyword `welcome` (D14), true only if production `GALLERY_KEYWORD` is `welcome` | Set it in production; change copy and env together |
-| `netlify/functions/play.js` | `?element=fire`, `water`, or a missing/unknown element → `result[player]` is `undefined` → the handler throws → 500 | Validate `element` (400), or wire up mode 1 |
-| `forest/index.html` | `<audio src="may_field_1.wav">` names a file that isn't in the repo (404 on load); `player.js` builds `http://arweave.net/…` URLs, mixed content on an https page | Start with an empty `src`; use `https://` |
+| `forest/index.html` | `<audio src="may_field_1.wav">` names a file that isn't in the repo (404 on load) | Start with an empty `src` |
 | `terrasse/` | Shelf is "soon come"; play prints a hint instead of linking `/play/`; `shelf.js`/`play.js` are empty; nothing links here any more | Decide under O4 |
 | `bakery/vol_1/` | Five empty `<a>` issue links; vol 0's "the jukebox" section is an empty heading | Write the issues |
 | `gallery/present/` | Recordings with an empty `source` load `https://arweave.net/`; the page says "*updated Nov 5" | Hide sourceless tracks |
@@ -168,4 +161,4 @@ all creations: [CC0 vibes](https://creativecommons.org/public-domain/cc0/) — p
 
 ## Link previews
 
-Shared `/collections/<slug>` links get their own card through `netlify/edge-functions/collection-meta.js` (plan: `../sk8labs-link-previews-plan.md`). It rewrites the `<!--meta-->` block in `collections/view.html`; keep those markers. The `.ride` markup is hand-copied in `index.html`, `collections/view.html` and `404.html`; change all three together. `npx serve` skips edge functions; use `npx netlify dev`.
+Shared `/collections/<slug>` links get their own card through `netlify/edge-functions/collection-meta.js` (plan: `../sk8labs-link-previews-plan.md`). It rewrites the `<!--meta-->` block in `collections/view.html`; keep those markers. The small `.ride` markup is hand-copied in `collections/view.html` and `404.html` (the home page has its own `rideBar` ride); change both together. `npx serve` skips edge functions; use `npx netlify dev`.

@@ -1,1 +1,12 @@
 /collections/:slug  /collections/view.html  200
+
+# the repo's own notes and tooling are not part of the site (Netlify publishes the whole repo)
+/README.md     /404.html  404!
+/DESIGN.md     /404.html  404!
+/todo*         /404.html  404!
+/.nvmrc        /404.html  404!
+/.gitignore    /404.html  404!
+/_headers      /404.html  404!
+/_redirects    /404.html  404!
+/serve.json    /404.html  404!
+/netlify/*     /404.html  404!
