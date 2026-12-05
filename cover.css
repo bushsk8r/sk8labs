@@ -252,6 +252,11 @@ canvas {
   display: block;
 }
 
+/* an icon has no text for the nav's wavy underline, so hover turns it clay instead */
+.top nav a.insta:hover {
+  color: var(--clay);
+}
+
 /* the cover's radio link while the ride shows the tower on air (entrance.js):
    a gold patch that comes and goes for 5s (4 × 1.25s = entrance.js AIR_MS — change both), then holds;
    held from the start when motion is reduced, and when the studio comes back into view after the run */
@@ -1276,6 +1281,11 @@ main > section.nightBand {
     margin-left: 0;
     padding-inline: 1rem 0.4rem;
     border-left-color: var(--cream);
+  }
+
+  /* clay is too dark on the ink bar: blush reads there */
+  .top nav a.insta:hover {
+    color: var(--blush);
   }
 }
 
