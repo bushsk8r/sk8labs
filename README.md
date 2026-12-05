@@ -2,7 +2,7 @@
 
 an open studio where playtime is never over — [sk8.studio](https://sk8.studio)
 
-The cover of **sk8 studio**, and the fourth repo of the atelier project. Anyone curious about the studio lands here first: a short home page ending at two door plaques, *tourist* (the crate: collections, then an application to join) and *purist* (the gallery, keyword `welcome`), and one nav on every page: **play** (two games), **radio** (purists' on-air playlists) and **crate**. It still holds the maker's older archive and experiments, unlinked from the home page.
+The cover of **sk8 studio**, and the fourth repo of the atelier project. Anyone curious about the studio lands here first: a short home page ending at two door plaques, *tourist* (the crate: collections, then an application to join) and *purist* (the gallery, keyword `welcome`), and one nav on every page: **play** (two games), **radio** (purists' on-air playlists) and **crate**, closed by an Instagram icon (@sk8.labs, drawn inline in each page's `.top`, new tab). It still holds the maker's older archive and experiments, unlinked from the home page.
 
 > **State.** The cut-down home page, the crate (`collections/`) and the application form are committed on branch `development` but **not deployed**. Plan: `../sk8labs-front-door-plan.md` (deploy order §6).
 
@@ -99,7 +99,7 @@ sk8labs/
 | `/forest/` | Seven may field/wind recordings with a track selector |
 | `/bakery/` | "the baked chronicles — a study of data sonification": an audio protocol for documenting recipes. Vol 0 (cookies, banana bread, cake, ube, retrospective) · vol 1 (the croissant, in progress) · vol 2 (the cronut, not started) |
 
-**The home page links none of the older pages** (its nav links only the new pages `/play/`, `/radio/` and `/collections/`). `/gallery/`, `/terrasse/`, `/archive/`, `/forest/`, `/archive/loop/` and `/archive/recording/` are reachable by URL only, kept at their paths (plan O4); root `index.css`/`script.js`/`helper.js` stay because they import them. `/bakery/` is linked from gallery/about.
+**The home page links none of the older pages** (its nav links only the new pages `/play/`, `/radio/` and `/collections/`, plus Instagram off-site). `/gallery/`, `/terrasse/`, `/archive/`, `/forest/`, `/archive/loop/` and `/archive/recording/` are reachable by URL only, kept at their paths (plan O4); root `index.css`/`script.js`/`helper.js` stay because they import them. `/bakery/` is linked from gallery/about.
 
 ### The rps game
 
