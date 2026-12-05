@@ -241,6 +241,17 @@ canvas {
   text-decoration: underline wavy 2px;
 }
 
+/* the instagram link closes the nav, set apart by a dashed upright line */
+.top nav a.insta {
+  margin-left: 0.1rem;
+  padding-left: 1.1rem;
+  border-left: 3px dashed var(--ink);
+}
+
+.top nav a.insta svg {
+  display: block;
+}
+
 /* the cover's radio link while the ride shows the tower on air (entrance.js):
    a gold patch that comes and goes for 5s (4 × 1.25s = entrance.js AIR_MS — change both), then holds;
    held from the start when motion is reduced, and when the studio comes back into view after the run */
@@ -1259,6 +1270,13 @@ main > section.nightBand {
   .top nav a:focus-visible {
     outline-color: var(--cream);
   }
+
+  .top nav a.insta {
+    flex: 0 0 auto;
+    margin-left: 0;
+    padding-inline: 1rem 0.4rem;
+    border-left-color: var(--cream);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1391,31 +1409,3 @@ main > section.nightBand {
   content: " ↗";
 }
 
-
-/* ---------- footer: the instagram link, on every page that wears the cover ---------- */
-
-footer.site {
-  display: flex;
-  justify-content: center;
-  max-width: var(--wide);
-  margin-inline: auto;
-  padding: 1.5rem var(--edge) 2rem;
-  border-top: 3px dashed var(--ink);
-}
-
-.insta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  color: var(--ink);
-}
-
-.insta svg {
-  display: block;
-}
-
-.insta:hover {
-  color: var(--clay);
-}
