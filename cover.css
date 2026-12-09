@@ -579,58 +579,6 @@ a.ticket:hover {
   font-size: clamp(2.8rem, 10vw, 6rem);
 }
 
-/* a board is dyed like the radio card: a blush wash off the cream page */
-.board {
-  margin-top: 1.5rem;
-  background: color-mix(in srgb, var(--blush) 40%, var(--cream));
-  border: var(--line);
-  border-radius: 14px 22px 12px 26px / 24px 12px 22px 14px;
-}
-
-.board summary {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.2rem 1rem;
-  padding: 1.1rem 1.3rem 1.2rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.board summary::-webkit-details-marker {
-  display: none;
-}
-
-.boardNo {
-  grid-row: span 3;
-  display: grid;
-  place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  background: var(--gold);
-  border: var(--line);
-  border-radius: 50%;
-  font-size: 1.1rem;
-}
-
-.boardTitle {
-  font-size: 1.6em;
-  line-height: 1.3;
-  color: var(--clay);
-}
-
-.board summary:hover .boardTitle {
-  text-decoration: underline wavy 2px;
-  text-underline-offset: 0.2em;
-}
-
-.boardMeta::after {
-  content: " · open ↓";
-}
-
-.board[open] .boardMeta::after {
-  content: " · close ↑";
-}
-
 .why {
   margin: 0.5rem 1.3rem 0;
   padding: 1rem 1.2rem 1.2rem;
@@ -642,37 +590,6 @@ a.ticket:hover {
 .why h3 {
   font-size: 1.15em;
   color: var(--gold);
-}
-
-.items {
-  display: grid;
-  gap: 1rem;
-  margin: 0;
-  padding: 1.5rem 1.3rem 1.6rem !important;
-  counter-reset: item;
-}
-
-.items li {
-  counter-increment: item;
-  position: relative;
-  max-width: none;
-  padding: 0.9rem 1.1rem 1rem 3.4rem;
-  border: 2px solid var(--ink);
-  border-radius: var(--wobble-2);
-}
-
-.items li::before {
-  content: counter(item);
-  position: absolute;
-  left: 1.1rem;
-  top: 0.9rem;
-  font-family: var(--pixel);
-  font-size: 1rem;
-  color: var(--clay);
-}
-
-.items li.unseen {
-  border-style: dashed;
 }
 
 .kind {
@@ -1314,35 +1231,227 @@ main > section.nightBand {
   color: var(--clay);
 }
 
-.boards {
-  display: grid;
+/* the record crate: each board a square sleeve, dyed by its place in the crate */
+
+.crateHead > * + * {
+  margin-top: 0.6rem;
 }
 
-.boardLink {
-  display: block;
-  color: inherit;
+.crate h1 {
+  font-size: clamp(2.8rem, 9vw, 4.6rem);
+}
+
+.sleeves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 1.4rem;
+  margin-top: 2rem;
+}
+
+.sleeves li {
+  max-width: none;
+}
+
+.sleeve {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  aspect-ratio: 1;
+  padding: 1.1rem 1.1rem 1rem;
+  border: var(--line);
+  border-radius: 14px 22px 12px 26px / 24px 12px 22px 14px; /* the rink wobble */
+  color: var(--ink);
   text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.boardRow {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.2rem 1rem;
-  padding: 1.1rem 1.3rem 1.2rem;
+a.sleeve:hover {
+  color: inherit;
+  transform: translateY(-6px) rotate(-1deg);
 }
 
-.boardLink:hover .boardTitle {
+a.sleeve:hover .sleeveTitle {
   text-decoration: underline wavy 2px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.18em;
 }
 
-.boardLink .boardMeta::after {
-  content: " · open →";
+.sleeveTitle {
+  font-family: var(--bubble);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  line-height: 1.02;
+  color: inherit;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-.boardSay,
-.boardMeta {
-  grid-column: 2;
+.sleeveSay {
+  font-size: 0.95em;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sleeveFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+/* the record peeking out: an ink disc with a gold label */
+.disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  background: var(--ink);
+  border: var(--line);
+  border-radius: 50%;
+}
+
+.disc::after {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.dye0 { background: var(--clay); color: var(--cream); }
+.dye1 { background: var(--gold); }
+.dye2 { background: var(--dusk); color: var(--cream); }
+.dye3 { background: var(--blush); }
+
+/* the empty slot at the end of the crate */
+.sleeve.yours {
+  background: transparent;
+  border-style: dashed;
+}
+
+.sleeve.yours .sleeveTitle {
+  color: var(--clay);
+}
+
+/* one board: the sleeve and its liner notes on the left, the tracklist on the right */
+
+.crateBoard {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.crateBoard.alone {
+  grid-template-columns: minmax(0, 340px);
+}
+
+.boardSide {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.boardSide > * + * {
+  margin-top: 0.8rem;
+}
+
+.backTo a {
+  color: var(--clay);
+}
+
+/* on its own page the sleeve shrinks to its words, so the tracklist starts sooner */
+.boardSide .sleeve {
+  aspect-ratio: auto;
+  min-height: 12rem;
+}
+
+.boardSide .sleeve .sleeveTitle {
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+}
+
+.joinNudge a {
+  color: var(--clay);
+}
+
+.liner {
+  padding-top: 0.9rem;
+  border-top: 3px dashed var(--ink);
+}
+
+.liner h2 {
+  margin: 0 0 0.3rem;
+  font-family: var(--hand);
+  font-size: 1.15em;
+  line-height: 1.2;
+}
+
+.liner h3 {
+  margin: 0.7rem 0 0.1rem;
+  font-family: var(--pixel);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.tracksTitle {
+  padding-bottom: 0.6rem;
+  border-bottom: var(--line);
+  color: var(--ink);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.tracklist li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0 0.8rem;
+  max-width: none;
+  padding: 1.1rem 0;
+  border-bottom: 2px dashed var(--ink);
+}
+
+.trackNo {
+  padding-top: 0.35rem;
+}
+
+/* a thing still in the studio: a dashed sleeve-edge round its words */
+.tracklist li.unseen .trackWords {
+  padding: 0.4rem 0.8rem 0.6rem;
+  border: 2px dashed var(--ink);
+  border-radius: var(--wobble-2);
+}
+
+.tracklist .noteText {
+  background: color-mix(in srgb, var(--blush) 40%, var(--cream));
+}
+
+@media (max-width: 700px) {
+  .crateBoard,
+  .crateBoard.alone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boardSide {
+    position: static;
+  }
+
+  .boardSide .sleeve {
+    min-height: 8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleeve {
+    transition: none;
+  }
+
+  a.sleeve:hover {
+    transform: none;
+  }
 }
 
 .canvasName {

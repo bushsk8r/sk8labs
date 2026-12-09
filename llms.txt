@@ -8,7 +8,7 @@
 Site: https://sk8.studio
 Gallery: https://gallery.sk8.studio (its own llms.txt: https://gallery.sk8.studio/llms.txt)
 
-Last updated: 2026-12-04
+Last updated: 2026-12-08
 
 ---
 
@@ -16,11 +16,12 @@ Last updated: 2026-12-04
 
 - [Home](https://sk8.studio/): two doors. *tourist* leads to the crate; *purist* opens the
   gallery in a new tab, with its keyword printed beside it (`welcome`).
-- [The crate](https://sk8.studio/collections/): the public collections, newest first — what was
-  gathered, thought about and put in order to make the work. Ends with a form to apply to join as
-  a purist.
-- A board: `https://sk8.studio/collections/<board-title>` — one public collection, in the maker's order,
-  with the maker's glosses and arrangement (why these, in this order). An unknown or private board
+- [The crate](https://sk8.studio/collections/): the public collections, newest first, shown as
+  record sleeves — what was gathered, thought about and put in order to make the work. Ends with a
+  form to apply to join as a purist.
+- A board: `https://sk8.studio/collections/<board-title>` — one public collection as a tracklist, in
+  the maker's order, each thing marked *read* (a source), *made* (a work) or *thought* (a note), with
+  the maker's glosses and arrangement (why these, in this order). An unknown or private board
   answers 404.
 - [Play](https://sk8.studio/play/): two small games. `#forest` — sk8 through an endless day and
   night with bushsk8r and find a flow; `#elements` — rock, paper, scissors, fire and water.

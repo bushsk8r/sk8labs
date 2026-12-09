@@ -38,3 +38,12 @@ export function findBoard(boards, segment) {
   const byId = boards.findIndex((b) => String(b?.id).toLowerCase() === wanted);
   return byId === -1 ? null : { board: boards[byId], slug: slugs[byId] };
 }
+
+// a board's sleeve colour comes from its own id, so it never changes when other
+// boards come or go, and the list and the board page dye it alike:
+// dye0 clay, dye1 gold, dye2 dusk, dye3 blush.
+export function dyeOf(id) {
+  let sum = 0;
+  for (const ch of String(id ?? "")) sum = (sum * 31 + ch.charCodeAt(0)) >>> 0;
+  return `dye${sum % 4}`;
+}

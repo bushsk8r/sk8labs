@@ -9,8 +9,9 @@ import {
   externalLink,
   curatorName,
   plainDate,
+  things,
 } from "/api.js";
-import { findBoard } from "/collections/slugs.js";
+import { findBoard, dyeOf } from "/collections/slugs.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACTS = ["intro", "complication", "confrontation", "resolution"];
@@ -55,7 +56,12 @@ function notFound() {
     "this board isn't out right now.";
   desc.hidden = false;
   $("notHereInvite").hidden = false;
+  $("notHereLinks").hidden = false;
   $("boardMeta").hidden = true;
+  $("boardCount").textContent = "";
+  $("boardSleeve").className = "sleeve yours";
+  // no tracklist: the sleeve stands alone, the ride below it
+  $("crateBoard").classList.add("alone");
   for (const id of ["body", "why", "items", "legend"]) $(id).hidden = true;
   const skip = $("skip");
   skip.textContent = "skip to the ride";
@@ -108,7 +114,13 @@ function artifactBody(artifact) {
   return box.childNodes.length ? box : null;
 }
 
-function item(entry) {
+// a record's two sides: the first half of the board is side A, the rest side B
+function trackNo(index, count) {
+  const sideA = Math.ceil(count / 2);
+  return index < sideA ? `A${index + 1}` : `B${index - sideA + 1}`;
+}
+
+function item(entry, index, count) {
   const li = el("li");
   const kindParts = [];
   let body = [];
@@ -116,17 +128,17 @@ function item(entry) {
 
   if (entry.kind === "note") {
     const note = entry.note;
-    kindParts.push("note", note.type);
+    kindParts.push("thought");
     titleNode = el("span", "itemTitle", note.title);
     if (entry.visible && note.content) body = markdownBody(note.content.html, note.content.text, "noteText");
   } else if (entry.kind === "artifact") {
     const art = entry.artifact;
-    kindParts.push("work", art.artifactType ?? "work");
+    kindParts.push("made");
     titleNode = el("span", "itemTitle", art.title);
     if (entry.visible) body = [artifactBody(art)].filter(Boolean);
   } else {
     const src = entry.source;
-    kindParts.push("source", src.medium || src.kind);
+    kindParts.push("read");
     const href = httpsUrl(src.url);
     titleNode = href
       ? externalLink(href, src.title, "itemTitle")
@@ -138,14 +150,18 @@ function item(entry) {
   // an external source is always "visible" by the API's rule; only things
   // that are really withheld get the dashed placeholder
   if (!entry.visible) {
-    kindParts.push("not yet published");
+    kindParts.push("still in the studio");
     li.className = "unseen";
   }
 
-  li.append(el("span", "pixel kind", kindParts.join(" · ")), titleNode);
-  if (entry.canvas?.title) li.append(el("p", "pixel canvasName", `from ${entry.canvas.title}`));
-  if (entry.gloss) li.append(el("p", "gloss", entry.gloss));
-  li.append(...body);
+  const no = el("span", "pixel trackNo", trackNo(index, count));
+  no.setAttribute("aria-hidden", "true");
+  const words = el("div", "trackWords");
+  words.append(el("span", "pixel kind", kindParts.join(" · ")), titleNode);
+  if (entry.gloss) words.append(el("p", "gloss", entry.gloss));
+  if (entry.canvas?.title) words.append(el("p", "pixel canvasName", `from ${entry.canvas.title}`));
+  words.append(...body);
+  li.append(no, words);
   return li;
 }
 
@@ -156,12 +172,12 @@ function why(arrangement) {
     box.hidden = true;
     return;
   }
-  box.append(el("h3", null, arrangement.title || "why these, in this order"));
+  box.append(el("h2", null, arrangement.title || "why these, in this order"));
   if (arrangement.text) box.append(...markdownBody(arrangement.textHtml, arrangement.text, "arrangementText"));
   for (const key of ACTS) {
     const text = arrangement.acts?.[key];
     if (!text) continue;
-    box.append(el("h4", "pixel actName", key), ...markdownBody(arrangement.actsHtml?.[key], text, "arrangementText"));
+    box.append(el("h3", "pixel actName", key), ...markdownBody(arrangement.actsHtml?.[key], text, "arrangementText"));
   }
   box.hidden = false;
 }
@@ -198,6 +214,8 @@ async function load() {
   const { collection, arrangement, items } = data;
   document.title = `${collection.title} — the crate — sk8 studio`;
   $("boardTitle").textContent = collection.title;
+  $("boardSleeve").className = `sleeve ${dyeOf(collection.id)}`;
+  $("boardCount").textContent = things((items ?? []).length);
 
   const desc = $("boardDescription");
   desc.hidden = !collection.description;
@@ -212,8 +230,10 @@ async function load() {
 
   why(arrangement);
   const list = $("items");
-  list.replaceChildren(...(items ?? []).map(item));
-  list.hidden = !items?.length;
+  const count = (items ?? []).length;
+  list.replaceChildren(...(items ?? []).map((entry, i) => item(entry, i, count)));
+  list.hidden = !count;
+  $("tracksTitle").hidden = !count;
   $("legend").hidden = !(items ?? []).some((entry) => !entry.visible);
   status.hidden = true;
 }
