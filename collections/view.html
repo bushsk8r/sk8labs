@@ -45,7 +45,7 @@
       <nav aria-label="site">
         <a href="/play/">play</a>
         <a href="/radio/">radio</a>
-        <a href="/collections/">crate</a>
+        <a href="/collections/" aria-current="page">crate</a>
         <a class="insta" href="https://www.instagram.com/sk8.labs/" target="_blank" rel="noopener noreferrer" aria-label="@sk8.labs on instagram (opens in a new tab)">
           <!-- drawn right here: no outside icon files or scripts, so it passes the site's browser rules in _headers -->
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -58,23 +58,34 @@
     </header>
 
     <main id="main">
-      <section class="hero solo" id="head">
-        <div class="heroWords">
-          <p class="pixel eyebrow"><a href="/collections/">← the crate</a></p>
-          <h1 id="boardTitle">a board</h1>
+      <!-- one board: its sleeve (and the why) on the left, the things as a tracklist on the right -->
+      <section class="crate crateBoard" id="crateBoard">
+        <div class="boardSide" id="head">
+          <p class="pixel backTo"><a href="/collections/">← the crate</a></p>
+          <div class="sleeve dye0" id="boardSleeve">
+            <h1 class="sleeveTitle" id="boardTitle">a board</h1>
+            <span class="sleeveFoot">
+              <span class="pixel" id="boardCount"></span>
+              <span class="disc" aria-hidden="true"></span>
+            </span>
+          </div>
           <p class="lead" id="boardDescription" hidden></p>
           <p class="lead" id="notHereInvite" hidden>the path is still open, though.</p>
+          <p id="notHereLinks" hidden>
+            <a href="/collections/">look through the crate</a> · <a href="/play/">play a game</a> · <a href="/">back to the cover</a>
+          </p>
           <p class="pixel" id="boardMeta" hidden></p>
+          <div id="why" class="liner" hidden></div>
         </div>
-      </section>
 
-      <section id="body" aria-live="polite">
-        <p id="status" role="status">opening the board…</p>
-        <div id="why" class="why" hidden></div>
-        <ol id="items" class="items" role="list" hidden></ol>
-        <p class="note" id="legend" hidden>
-          dashed things are still in the studio: you see why they're here, not what they are yet.
-        </p>
+        <div class="tracks" id="body" aria-live="polite">
+          <h2 class="pixel tracksTitle" id="tracksTitle" hidden>tracklist</h2>
+          <p id="status" role="status">opening the board…</p>
+          <ol id="items" class="tracklist" role="list" aria-labelledby="tracksTitle" hidden></ol>
+          <p class="note" id="legend" hidden>
+            dashed things are still in the studio: you see why they're here, not what they are yet.
+          </p>
+        </div>
       </section>
 
       <!-- the ride, shown only when the board is not public. hand copies of this section also live in index.html and 404.html: change all three together. -->

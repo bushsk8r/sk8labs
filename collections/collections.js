@@ -1,6 +1,6 @@
 // the crate: every public collection, newest first (no curation, O3).
-import { getJSON, el, curatorName, things, plainDate } from "../api.js";
-import { assignSlugs } from "./slugs.js";
+import { getJSON, el, curatorName, things } from "../api.js";
+import { assignSlugs, dyeOf } from "./slugs.js";
 
 const status = document.getElementById("status");
 const list = document.getElementById("boards");
@@ -20,27 +20,35 @@ function say(text, retry) {
 
 const total = (c) => (c?.sources ?? 0) + (c?.notes ?? 0) + (c?.artifacts ?? 0);
 
-function board(entry, index, slug) {
+function sleeve(entry, index, slug) {
   const li = el("li");
-  const a = el("a", "board boardLink");
+  const a = el("a", `sleeve ${dyeOf(entry.id)}`);
   // pretty path: Netlify's _redirects and serve.json both answer it with view.html
   a.href = `/collections/${slug}`;
 
-  const row = el("span", "boardRow");
-  row.append(
-    el("span", "pixel boardNo", String(index + 1)),
-    el("span", "boardTitle", entry.title),
+  a.append(el("span", "sleeveTitle", entry.title));
+  if (entry.description) a.append(el("span", "sleeveSay", entry.description));
+
+  const foot = el("span", "sleeveFoot");
+  const meta = el("span", "pixel");
+  meta.append(things(total(entry.counts)), el("br"), curatorName(entry.curator));
+  const disc = el("span", "disc");
+  disc.setAttribute("aria-hidden", "true");
+  foot.append(meta, disc);
+  a.append(foot);
+  li.append(a);
+  return li;
+}
+
+// the last slot in the crate: an empty sleeve that points at the form
+function yours() {
+  const li = el("li");
+  const a = el("a", "sleeve yours");
+  a.href = "#apply";
+  a.append(
+    el("span", "sleeveTitle", "your board here"),
+    el("span", "sleeveFoot pixel", "become a purist ↓"),
   );
-  if (entry.description) row.append(el("span", "boardSay", entry.description));
-
-  const meta = [
-    things(total(entry.counts)),
-    `gathered by ${curatorName(entry.curator)}`,
-  ];
-  if (entry.publicAt) meta.push(`public since ${plainDate(entry.publicAt)}`);
-  row.append(el("span", "pixel boardMeta", meta.join(" · ")));
-
-  a.append(row);
   li.append(a);
   return li;
 }
@@ -72,7 +80,7 @@ async function load() {
   status.hidden = true;
   order.hidden = false;
   const slugs = assignSlugs(boards);
-  list.replaceChildren(...boards.map((entry, i) => board(entry, i, slugs[i])));
+  list.replaceChildren(...boards.map((entry, i) => sleeve(entry, i, slugs[i])), yours());
   list.hidden = false;
 }
 

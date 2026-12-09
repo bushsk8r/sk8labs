@@ -57,19 +57,17 @@
     </header>
 
     <main id="main">
-      <section class="hero solo">
-        <div class="heroWords">
-          <h1>the crate</h1>
-          <p class="lead">atelier samples</p>
+      <!-- the crate: one square sleeve per board, flipped through like records -->
+      <section class="crate" id="shelf" aria-labelledby="shelfTitle">
+        <div class="crateHead">
+          <h1 id="shelfTitle">the crate</h1>
+          <p class="lead">mood boards from the atelier.</p>
+          <p id="order" hidden>some things on a board stay in the studio; you'll see only their name.</p>
+          <p class="joinNudge"><a href="#apply">make things too? become a purist ↓</a></p>
         </div>
-      </section>
-
-      <section id="shelf" aria-labelledby="shelfTitle">
-        <h2 id="shelfTitle">mood boards</h2>
-        <p class="lead" id="order" hidden>some things on the board will remain in the studio, you will only see their name</p>
 
         <p id="status" role="status">opening the crate…</p>
-        <ol id="boards" class="boards" role="list" hidden></ol>
+        <ol id="boards" class="sleeves" role="list" hidden></ol>
       </section>
 
       <section id="apply" class="nightBand" aria-labelledby="applyTitle">
