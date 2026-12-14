@@ -1241,15 +1241,272 @@ main > section.nightBand {
   font-size: clamp(2.8rem, 9vw, 4.6rem);
 }
 
-.sleeves {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-  gap: 1.4rem;
+/* the bin: the sentence sits on its lip, the sleeves flip sideways inside */
+.bin {
   margin-top: 2rem;
+  border: var(--line);
+  border-radius: 26px 26px 14px 22px / 26px 26px 24px 12px;
+  background: color-mix(in srgb, var(--moss) 22%, var(--cream));
 }
 
-.sleeves li {
+.binLip {
+  position: relative;
+  padding: clamp(1rem, 3vw, 1.6rem) clamp(1rem, 3vw, 1.6rem) 1.1rem;
+  border-bottom: var(--line);
+  border-radius: 23px 23px 0 0;
+  background: var(--cream);
+}
+
+.binCount {
+  padding: 1rem 1.2rem 0;
+}
+
+/* ol.flip: beats the reset's ol[role="list"] { padding: 0 } */
+ol.flip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 260px);
+  gap: 1.4rem;
+  margin: 0;
+  /* the row clips whatever leaves it, so leave room for a hovered sleeve to
+     lift 6px and tilt a degree without losing an edge */
+  padding: 1.8rem 1.6rem 1.8rem;
+  scroll-padding-inline: 1.6rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+
+.flip[hidden],
+.bin[hidden],
+.binLip[hidden],
+.binNone[hidden] {
+  display: none;
+}
+
+.flip li {
   max-width: none;
+  scroll-snap-align: start;
+}
+
+.binNone {
+  margin: 1.2rem;
+  padding: 1.4rem;
+  border: 3px dashed var(--ink);
+  border-radius: var(--wobble);
+  background: var(--cream);
+  text-align: center;
+}
+
+.dropTag {
+  margin: 0.5rem 0.2rem 0;
+  min-height: 44px;
+  padding: 0.1rem 1rem;
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.dropTag:hover {
+  background: var(--gold);
+}
+
+/* "show me boards about [bread ×] and [+ and…]" */
+.say {
+  margin: 0;
+  max-width: none;
+  font-family: var(--bubble);
+  font-size: clamp(1.6rem, 4.4vw, 3rem);
+  line-height: 1.4;
+  color: var(--clay);
+  text-wrap: balance;
+}
+
+.say .and {
+  color: var(--ink);
+  font-size: 0.66em;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  margin: 0 0.08em;
+  padding: 0.05em 0.25em 0.1em 0.5em;
+  vertical-align: 0.1em;
+  font-family: var(--hand);
+  font-size: 0.62em;
+  line-height: 1.2;
+  background: var(--gold);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: var(--wobble-2);
+}
+
+.chipOut {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+}
+
+.chipOut:hover {
+  background: var(--ink);
+  color: var(--gold);
+}
+
+.chipOut svg {
+  width: 0.7em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.adder {
+  position: relative;
+  display: inline-block;
+  vertical-align: 0.1em;
+}
+
+.adderBtn {
+  padding: 0.05em 0.6em 0.1em;
+  font-family: var(--hand);
+  font-size: 0.62em;
+  line-height: 1.2;
+  background: transparent;
+  color: var(--ink);
+  border: 3px dashed var(--ink);
+  border-radius: var(--wobble-2);
+  cursor: pointer;
+}
+
+.adderBtn:hover,
+.adderBtn[aria-expanded="true"] {
+  background: var(--gold);
+  border-style: solid;
+}
+
+.tagMenu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 19rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.4rem;
+  background: var(--cream);
+  border: var(--line);
+  border-radius: 14px 22px 12px 26px / 24px 12px 22px 14px;
+  font-family: var(--hand);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.tagMenu.flipLeft {
+  left: auto;
+  right: 0;
+}
+
+.tagMenu button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.3rem 0.7rem;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tagMenu button:hover,
+.tagMenu button:focus-visible {
+  background: var(--gold);
+}
+
+/* a tag that would leave nothing: still pickable, the count says why it's quiet */
+.tagMenu button.none {
+  color: color-mix(in srgb, var(--ink) 70%, var(--cream));
+}
+
+.tagMenu .tagName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tagMenu .pixel {
+  flex: none;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* on a phone the list drops from the whole sentence, never off either edge */
+@media (max-width: 600px) {
+  .adder {
+    position: static;
+  }
+
+  .tagMenu,
+  .tagMenu.flipLeft {
+    top: calc(100% - 0.6rem);
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+  }
+}
+
+/* a sleeve's tags, the picked ones filled in */
+.sleeveTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.sleeveTags span {
+  padding: 0 0.45rem;
+  font-family: var(--pixel);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+
+.sleeveTags span.hit {
+  background: var(--ink);
+  color: var(--gold);
+  border-color: var(--ink);
+}
+
+.dye0 .sleeveTags span.hit,
+.dye2 .sleeveTags span.hit {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sleeve {
