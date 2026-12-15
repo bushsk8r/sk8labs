@@ -57,7 +57,8 @@
     </header>
 
     <main id="main">
-      <!-- the crate: one square sleeve per board, flipped through like records -->
+      <!-- the crate: one square sleeve per board, flipped through sideways like
+           records; the sentence on the bin's lip picks the tags (collections.js) -->
       <section class="crate" id="shelf" aria-labelledby="shelfTitle">
         <div class="crateHead">
           <h1 id="shelfTitle">the crate</h1>
@@ -67,7 +68,12 @@
         </div>
 
         <p id="status" role="status">opening the crate…</p>
-        <ol id="boards" class="sleeves" role="list" hidden></ol>
+        <div class="bin" id="bin" hidden>
+          <div class="binLip" id="lip" hidden></div>
+          <p class="binCount pixel" id="count" role="status"></p>
+          <ol id="boards" class="flip" role="list" aria-label="boards"></ol>
+          <div class="binNone" id="none" hidden></div>
+        </div>
       </section>
 
       <section id="apply" class="nightBand" aria-labelledby="applyTitle">
