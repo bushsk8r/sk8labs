@@ -101,6 +101,8 @@ sk8labs/
 
 **The home page links none of the older pages** (its nav links only the new pages `/play/`, `/radio/` and `/collections/`, plus Instagram off-site). `/gallery/`, `/terrasse/`, `/archive/`, `/forest/`, `/archive/loop/` and `/archive/recording/` are reachable by URL only, kept at their paths (plan O4); root `index.css`/`script.js`/`helper.js` stay because they import them. `/bakery/` is linked from gallery/about.
 
+The home page ends on one quiet line, *write to* `hello@sk8.studio` (`mailto:`, `.siteFoot` in `entrance.css`); `llms.txt` lists it as `Contact:`. A `mailto:` needs no CSP change (`form-action` governs forms only).
+
 ### The rps game
 
 Five elements: 🌊 > 🔥, 🔥 > [🪨🧻✂️], [🪨🧻✂️] > 🌊, and 🪨 > ✂️ > 🧻 > 🪨. The agent is weighted — fire 33%, rock/paper/scissors 11% each, water 34%. It exists twice: `gallery/footer/` (class-based, emoji elements; the one every old footer mounts), `play/elements.js` (the play page: hand-written markup, a rules table with the reason for each win, the score).

@@ -7,6 +7,7 @@
 
 Site: https://sk8.studio
 Gallery: https://gallery.sk8.studio (its own llms.txt: https://gallery.sk8.studio/llms.txt)
+Contact: hello@sk8.studio
 
 Last updated: 2026-12-08
 
