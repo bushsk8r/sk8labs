@@ -128,17 +128,20 @@ function item(entry, index, count) {
 
   if (entry.kind === "note") {
     const note = entry.note;
-    kindParts.push("thought");
+    // "noted : <month year>"; a hidden note has no date, so just "noted"
+    const noted = note.createdAt ? plainDate(note.createdAt) : "";
+    kindParts.push(noted ? `noted : ${noted}` : "noted");
     titleNode = el("span", "itemTitle", note.title);
     if (entry.visible && note.content) body = markdownBody(note.content.html, note.content.text, "noteText");
   } else if (entry.kind === "artifact") {
     const art = entry.artifact;
-    kindParts.push("made");
+    // the artifact's own "when made" text, as written; empty shows nothing
+    const made = art.metadata?.creationRange;
+    if (typeof made === "string" && made.trim()) kindParts.push(made.trim());
     titleNode = el("span", "itemTitle", art.title);
     if (entry.visible) body = [artifactBody(art)].filter(Boolean);
   } else {
     const src = entry.source;
-    kindParts.push("read");
     const href = httpsUrl(src.url);
     titleNode = href
       ? externalLink(href, src.title, "itemTitle")
@@ -157,7 +160,8 @@ function item(entry, index, count) {
   const no = el("span", "pixel trackNo", trackNo(index, count));
   no.setAttribute("aria-hidden", "true");
   const words = el("div", "trackWords");
-  words.append(el("span", "pixel kind", kindParts.join(" · ")), titleNode);
+  if (kindParts.length) words.append(el("span", "pixel kind", kindParts.join(" · ")));
+  words.append(titleNode);
   if (entry.gloss) words.append(el("p", "gloss", entry.gloss));
   if (entry.canvas?.title) words.append(el("p", "pixel canvasName", `from ${entry.canvas.title}`));
   words.append(...body);
@@ -221,11 +225,8 @@ async function load() {
   desc.hidden = !collection.description;
   desc.textContent = collection.description ?? "";
 
-  const meta = [`gathered by ${curatorName(collection.curator)}`];
-  if (collection.publicAt) meta.push(`public since ${plainDate(collection.publicAt)}`);
-  if (collection.updatedAt) meta.push(`last changed ${plainDate(collection.updatedAt)}`);
   const metaEl = $("boardMeta");
-  metaEl.textContent = meta.join(" · ");
+  metaEl.textContent = `gathered by ${curatorName(collection.curator)}`;
   metaEl.hidden = false;
 
   why(arrangement);
