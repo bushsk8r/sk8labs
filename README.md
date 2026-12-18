@@ -101,7 +101,7 @@ sk8labs/
 
 **The home page links none of the older pages** (its nav links only the new pages `/play/`, `/radio/` and `/collections/`, plus Instagram off-site). `/gallery/`, `/terrasse/`, `/archive/`, `/forest/`, `/archive/loop/` and `/archive/recording/` are reachable by URL only, kept at their paths (plan O4); root `index.css`/`script.js`/`helper.js` stay because they import them. `/bakery/` is linked from gallery/about.
 
-The home page ends on one quiet line, *write to* `hello@sk8.studio` (`mailto:`, `.siteFoot` in `entrance.css`); `llms.txt` lists it as `Contact:`. A `mailto:` needs no CSP change (`form-action` governs forms only).
+The home page ends on one quiet line, *contact:* `hello@sk8.studio` (`mailto:`, `.siteFoot` in `entrance.css`); `llms.txt` lists it as `Contact:`. A `mailto:` needs no CSP change (`form-action` governs forms only).
 
 ### The rps game
 
