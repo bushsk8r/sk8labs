@@ -63,12 +63,7 @@ function sleeve(entry, slug) {
   a.append(el("span", "sleeveTitle", entry.title));
   if (entry.description) a.append(el("span", "sleeveSay", entry.description));
 
-  const tags = tagsOf(entry);
-  if (tags.length) {
-    const line = el("span", "sleeveTags");
-    for (const t of tags) line.append(el("span", picked.includes(t) ? "hit" : null, t));
-    a.append(line);
-  }
+  // tags are not shown on a sleeve; they live in the "show me boards about" picker
 
   const foot = el("span", "sleeveFoot");
   const meta = el("span", "pixel");
