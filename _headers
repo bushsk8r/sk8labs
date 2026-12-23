@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://arweave.net https://*.arweave.net; media-src 'self' https://arweave.net https://*.arweave.net; font-src 'self'; connect-src 'self' https://api.sk8.studio https://msaga.cloud; frame-src https://open.spotify.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://arweave.net https://*.arweave.net https://api.sk8.studio; media-src 'self' https://arweave.net https://*.arweave.net; font-src 'self'; connect-src 'self' https://api.sk8.studio; frame-src https://open.spotify.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000
