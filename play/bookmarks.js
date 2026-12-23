@@ -18,5 +18,21 @@ function show(move) {
   where.querySelector("h2")?.focus({ preventScroll: true });
 }
 
-addEventListener("hashchange", () => show(true));
+// picking a ticket tears its stub off: the game is already there underneath
+// while the stub falls (play.css), so nobody waits for it
+function tear() {
+  const ticket = [...bookmarks.querySelectorAll(".ticket")].find((a) => a.hash === location.hash);
+  const stub = bookmarks.hidden ? null : ticket?.querySelector(".ticketStub");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!stub || still || !document.startViewTransition) return show(true);
+  stub.classList.add("torn");
+  const t = document.startViewTransition(() => {
+    stub.classList.remove("torn");
+    show(true);
+  });
+  t.ready.catch(() => {});
+  t.finished.catch(() => {});
+}
+
+addEventListener("hashchange", tear);
 show(Boolean(location.hash));

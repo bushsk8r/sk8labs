@@ -79,7 +79,16 @@ function say(text, retry) {
   }
 }
 
-function show(index, announce) {
+// which way the dial turned: 1 right, -1 left. the knob on that side gives a small twist
+function twist(way) {
+  if (reduced.matches) return;
+  $(way < 0 ? "prev" : "next").animate(
+    [{ rotate: "0deg" }, { rotate: `${way * 28}deg`, offset: 0.35 }, { rotate: "0deg" }],
+    { duration: 260, easing: "ease-out" },
+  );
+}
+
+function show(index, announce, way = 1) {
   at = (index + channels.length) % channels.length;
   const c = channels[at];
 
@@ -115,8 +124,9 @@ function show(index, announce) {
   });
   placeMark();
   if (announce) {
-    // a quick fade-in on a switch, none with reduced motion
+    // the card slides in from the side the dial turned towards, none with reduced motion
     if (!reduced.matches) {
+      channelEl.style.setProperty("--way", way);
       channelEl.classList.remove("fade");
       void channelEl.offsetWidth;
       channelEl.classList.add("fade");
@@ -155,7 +165,7 @@ function buildDial() {
       b.type = "button";
       b.setAttribute("aria-label", c.name);
       b.append(el("span", "dialTick"));
-      b.addEventListener("click", () => show(i, true));
+      b.addEventListener("click", () => i !== at && show(i, true, i < at ? -1 : 1));
       for (const ev of ["mouseenter", "focus"]) b.addEventListener(ev, () => stopSay(i));
       for (const ev of ["mouseleave", "blur"]) b.addEventListener(ev, () => stopSay(at));
       li.append(b);
@@ -169,13 +179,18 @@ function buildDial() {
   $("next").disabled = !many;
 }
 
-$("prev").addEventListener("click", () => show(at - 1, true));
-$("next").addEventListener("click", () => show(at + 1, true));
+function step(way) {
+  twist(way);
+  show(at + way, true, way);
+}
+
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
 dial.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
   e.preventDefault();
   const inStops = stops.contains(document.activeElement);
-  show(at + (e.key === "ArrowLeft" ? -1 : 1), true);
+  step(e.key === "ArrowLeft" ? -1 : 1);
   if (inStops) stops.querySelectorAll("button")[at]?.focus();
 });
 window.addEventListener("resize", () => channels.length && placeMark());

@@ -108,8 +108,64 @@ main > section.game {
 }
 
 .verdict {
-  min-height: 5.5rem; /* the result lands without pushing the score about */
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1.6rem;
+  min-height: 6.5rem; /* the result lands without pushing the score about */
   margin-top: 1.2rem;
+}
+
+/* the clash: two throws meet. the end state is the resting style, the
+   keyframes only say where each came from, so reduced motion just shows it */
+.clash {
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex: none;
+  gap: 1.1rem;
+  padding-inline: 0.4rem;
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.clash[hidden] {
+  display: none;
+}
+
+/* --to points at the other hand */
+.hand { --to: 1; display: grid; animation: handIn 0.3s var(--out); }
+.hand.right { --to: -1; }
+.hand > span { grid-area: 1 / 1; }
+
+.hand.took {
+  z-index: 1;
+  translate: calc(var(--to) * 0.12em) 0;
+}
+
+.hand.lost {
+  opacity: 0.6;
+  transition: none;
+}
+
+.hand.lost > span { animation-duration: 0.35s; animation-delay: 0.12s; animation-timing-function: var(--out); animation-fill-mode: backwards; }
+
+/* fire: shrivels */
+[data-by="fire"] .lost > span { transform-origin: 50% 90%; transform: scale(0.62) rotate(-8deg); animation-name: whole; }
+/* water: washed off sideways */
+[data-by="water"] .lost > span { transform: translate(calc(var(--to) * -0.3em), 0.18em) rotate(calc(var(--to) * -24deg)); animation-name: whole; }
+/* rock: flattened */
+[data-by="rock"] .lost > span { transform-origin: 50% 88%; transform: scale(1.15, 0.36); animation-name: whole; }
+/* paper: lies down over the other throw */
+[data-by="paper"] .took { translate: calc(var(--to) * 1.2em) -0.06em; scale: 1.12; }
+/* scissors: two halves, slid apart */
+[data-by="scissors"] .lost > span { clip-path: inset(0 50% 0 0); transform: translate(-0.1em, 0.05em) rotate(-9deg); animation-name: whole; }
+[data-by="scissors"] .lost > span + span { clip-path: inset(0 0 0 50%); transform: translate(0.1em, 0.05em) rotate(9deg); }
+
+@keyframes handIn {
+  from { translate: calc(var(--to) * -0.55em) 0; }
+}
+
+@keyframes whole {
+  from { transform: none; }
 }
 
 .verdict p {
@@ -132,6 +188,35 @@ main > section.game {
   transform: rotate(-1.5deg);
 }
 
+@media (max-width: 520px) {
+  .verdict {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 12rem;
+  }
+}
+
+/* the picked ticket's stub, torn off and falling over the game it opened (bookmarks.js).
+   the stub is drawn upside down (cover.css .ticketStub), so in here minus is right and down */
+.ticketStub.torn {
+  view-transition-name: ticket-stub;
+}
+
+::view-transition-old(ticket-stub) {
+  animation: stubFalls 0.45s cubic-bezier(0.4, 0, 0.7, 0.4) forwards;
+}
+
+@keyframes stubFalls {
+  25% { transform: translate(-8px, 0) rotate(3deg); opacity: 1; }
+  100% { transform: translate(-46px, -110px) rotate(16deg); opacity: 0; }
+}
+
+/* clicks go to the game, not to the falling stub */
+::view-transition {
+  pointer-events: none;
+}
+
 .rules ul {
   margin-top: 0.4rem;
   padding-left: 1.2rem;
@@ -140,5 +225,10 @@ main > section.game {
 @media (prefers-reduced-motion: reduce) {
   .pick {
     transition: none;
+  }
+
+  .hand,
+  .hand.lost > span {
+    animation: none;
   }
 }

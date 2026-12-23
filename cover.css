@@ -515,9 +515,10 @@ a.ticket:hover {
   transform: translateY(-4px) rotate(1deg);
 }
 
-.ticket.moss { --dye: var(--moss); }
-/* ember is shapes only: ink, not cream, reads on it */
-.ticket.ember { --dye: var(--ember); --on-dye: var(--ink); }
+.ticket.moss { --dye: var(--moss); --stub: #5f673a; }
+/* the stubs carry small words, so each is a shade off its dye to reach 4.5:1.
+   ember is shapes only: ink, not cream, reads on it */
+.ticket.ember { --dye: var(--ember); --stub: #d07c43; --on-dye: var(--ink); }
 
 .ticketBody {
   display: grid;
@@ -557,7 +558,7 @@ a.ticket:hover {
   padding: 1rem 0.9rem;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  background: var(--dye);
+  background: var(--stub, var(--dye));
   color: var(--on-dye);
   border-right: 3px dashed var(--ink);
   font-family: var(--pixel);
@@ -760,13 +761,16 @@ a.ticket:hover {
   overflow-wrap: anywhere;
 }
 
+/* --way: 1 the dial turned right, -1 left (radio.js). never slides further than the page's own edge */
 .channel.fade {
-  animation: channelIn 0.15s ease-out;
+  animation: channelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes channelIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+    translate: calc(var(--way, 1) * min(28px, var(--edge))) 0;
+  }
 }
 
 /* the card is dyed: a blush wash off the cream page, the table and the shut
@@ -1050,6 +1054,12 @@ main > section.nightBand {
   gap: 0.3rem;
 }
 
+/* once the form is in, its questions go (apply.js): display above would keep them */
+.field[hidden],
+.sendRow[hidden] {
+  display: none;
+}
+
 .field label {
   font-size: 1.15em;
   line-height: 1.3;
@@ -1269,8 +1279,8 @@ ol.flip {
   gap: 1.4rem;
   margin: 0;
   /* the row clips whatever leaves it, so leave room for a hovered sleeve to
-     lift 6px and tilt a degree without losing an edge */
-  padding: 1.8rem 1.6rem 1.8rem;
+     lift 6px, tilt a degree and let its record up without losing an edge */
+  padding: 3rem 1.6rem 1.8rem;
   scroll-padding-inline: 1.6rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -1287,8 +1297,35 @@ ol.flip {
 }
 
 .flip li {
+  position: relative;
+  isolation: isolate;
   max-width: none;
   scroll-snap-align: start;
+}
+
+/* the record in its sleeve: out of sight until the sleeve is pointed at or
+   tabbed to, then it comes up out of the crate, one groove and all */
+.record {
+  position: absolute;
+  z-index: -1;
+  inset: 5% 6% auto;
+  aspect-ratio: 1;
+  background: var(--ink);
+  border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.record::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px solid color-mix(in srgb, var(--cream) 45%, var(--ink));
+  border-radius: 50%;
+}
+
+.flip li:has(a:hover, a:focus-visible) .record,
+.flip li.going .record {
+  transform: translateY(calc(-5% - 2.2rem));
 }
 
 .binNone {
@@ -1475,6 +1512,46 @@ ol.flip {
   }
 }
 
+/* from one page to the next: the page fades over, and a sleeve picked in the
+   crate travels to its place on the board's page (collections.js, view.js).
+   browsers without this just open the page */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.shuffling .flip li,
+.flip li.going {
+  view-transition-name: var(--board);
+}
+
+/* a square sleeve lands on a shorter one: trim its foot, keep its title still */
+.flip li,
+.boardSide .sleeve {
+  view-transition-class: sleeve;
+}
+
+::view-transition-old(.sleeve),
+::view-transition-new(.sleeve) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* the bar stays put, above anything travelling. on a phone the nav hangs off
+   it at the bottom of the screen, so there it fades with the page */
+@media (min-width: 701px) {
+  .top {
+    view-transition-name: top-bar;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
 ::view-transition-group(*) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1495,7 +1572,7 @@ ol.flip {
 }
 
 a.sleeve:hover {
-  color: inherit;
+  color: var(--ink);
   transform: translateY(-6px) rotate(-1deg);
 }
 
@@ -1555,6 +1632,8 @@ a.sleeve:hover .sleeveTitle {
 .dye1 { background: var(--gold); }
 .dye2 { background: var(--dusk); color: var(--cream); }
 .dye3 { background: var(--blush); }
+/* the words stay cream on the dark dyes while pointed at */
+a.sleeve:is(.dye0, .dye2):hover { color: var(--cream); }
 
 /* the empty slot at the end of the crate */
 .sleeve.yours {
@@ -1564,6 +1643,27 @@ a.sleeve:hover .sleeveTitle {
 
 .sleeve.yours .sleeveTitle {
   color: var(--clay);
+}
+
+/* the applicant's own sleeve, dropped into place once the form is in (apply.js) */
+.nightBand .sleeve.landed {
+  width: min(100%, 230px);
+  margin-top: 0.4rem;
+  color: var(--cream);
+  border-color: var(--cream);
+  transform: rotate(-2deg);
+  animation: landed 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nightBand .sleeve.landed .sleeveTitle {
+  color: var(--gold);
+}
+
+@keyframes landed {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(5deg);
+  }
 }
 
 /* one board: the sleeve and its liner notes on the left, the tracklist on the right */
@@ -1679,6 +1779,14 @@ a.sleeve:hover .sleeveTitle {
 
   a.sleeve:hover {
     transform: none;
+  }
+
+  .record {
+    transition: none;
+  }
+
+  .nightBand .sleeve.landed {
+    animation: none;
   }
 }
 

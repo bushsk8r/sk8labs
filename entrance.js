@@ -174,6 +174,10 @@ const live = document.getElementById("live");
 function say(text) { live.textContent = ""; setTimeout(() => { live.textContent = text; }, 60); }
 
 // ---- drawing ----
+// set by draw() when what it has just painted would differ a moment later with the ride standing
+// still (anything timed by the clock): the loop keeps running while it is true
+let lively = false;
+const wiggle = () => { if (!calm.matches) lively = true; }; // motion that reduced motion holds still
 const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 function label(str, x, y, c, sc = 1) {
   ctx.fillStyle = c;
@@ -261,6 +265,7 @@ function drawTower(ox, now) {
   }
   const beat = Math.floor(now / 300) % 4;
   const still = !airMoving(now);
+  if (!still) lively = true;
   R(cx, tip - 1, 1, 1, onAir ? (still || beat % 2 ? C.gold : C.ember) : C.clay);
   if (!onAir) return;
   // three rings of waves, either side of the tip; they ripple outward for AIR_MS, then all three hold still
@@ -275,12 +280,14 @@ function drawTower(ox, now) {
 }
 
 function draw(now) {
+  lively = false;
   const dist = state.dist, off = Math.floor(dist), p = clamp(dist / T);
   const sky = skyAt(p), n = clamp((p - 0.74) / 0.14), line = mix(C.ink, C.cream, n);
   const leaf = mix(C.moss, C.ink, n * 0.45);
   R(0, 0, W, H, sky);
 
   // stars, then sun by day and moon by night
+  if (n > 0.4) wiggle(); // stars twinkle
   if (n > 0.4) STARS.forEach(([x, y], i) => { if (calm.matches || (hash(i + Math.floor(now / 700)) % 7)) R(x, y, 1, 1, C.cream); });
   const vs = H / 60; // the sky's scale: the sun and moon travel a taller arc in the taller world
   if (p < 0.8) { const a = p / 0.8; R(Math.round(10 + a * (W - 30)), Math.round((16 - Math.sin(a * Math.PI) * 11) * vs), 4, 4, p < 0.12 || p > 0.62 ? C.clay : C.gold); }
@@ -289,9 +296,12 @@ function draw(now) {
   // ground
   R(0, GROUND, W, H - GROUND, mix(sky, C.moss, 0.3));
   const pulse = (() => { const lk = state.kicks.at(-1); if (!state.beatGap || lk === undefined) return false; const s = (now - lk) / 1000; return s < 3.2 && s % state.beatGap < 0.12; })();
+  const lastKick = state.kicks.at(-1), beating = state.beatGap && lastKick !== undefined && now - lastKick < 3200; // the posts' pulse
   for (let cx = 0; cx < W; cx++) {
     const wx = off + cx;
     if (wx >= CREEK[0] && wx < CREEK[1]) {
+      wiggle(); // glints on the water
+      if (beating) lively = true;
       R(cx, GROUND + 1, 1, H - GROUND - 1, n > 0.3 ? C.ink : C.dusk);
       if (!calm.matches && hash(wx + Math.floor(now / 400)) % 9 === 0) R(cx, GROUND + 3, 1, 1, C.cream);
       const post = pulse ? C.gold : line;
@@ -343,6 +353,7 @@ function draw(now) {
       R(cx, GROUND - 1, 14, 1, body); R(cx + 2, GROUND - 2, 10, 1, body); R(cx + 3, GROUND - 3, 8, 1, body); R(cx + 5, GROUND - 4, 4, 1, body);
       for (let i = 0; i < 6; i++) R(cx + 2 + (hash(o.x + i) % 10), GROUND - 1 - (hash(o.x + i * 3) % 2), 1, 1, [C.moss, C.gold, C.cream][i % 3]);
       if (!calm.matches) R(cx + 7, GROUND - 7 - (Math.floor(now / 350) % 3), 1, 1, mix(sky, C.cream, 0.6));
+      if (cx + 7 >= 0 && cx + 7 < W) wiggle(); // steam
     } else if (o.k === "scrap") {
       if (state.taken.has(o)) continue;
       R(cx, GROUND - o.tall, 4, o.tall, o.c); R(cx, GROUND - o.tall, 4, 1, line);
@@ -356,6 +367,7 @@ function draw(now) {
       o.pages.forEach((h, i) => {
         const bx = cx + 5 + i * 9, px = bx + (calm.matches || !h ? 0 : Math.round(Math.sin(now / 500 + i * 1.3))), py = ly(px - cx) + 1;
         if (!h) { R(px, py - 1, 1, 3, line); R(px + 3, py - 1, 1, 3, line); return; } // an empty peg pair
+        if (bx + 8 >= 0 && bx - 2 < W) wiggle(); // a swaying page
         R(px - 1, py, 8, h, line); R(px, py + 1, 6, h - 2, C.cream); R(px, py + 1, 6, 2, cols[i % cols.length]);
         if (h > 6) { R(px + 1, py + 5, 4, 1, faint); R(px + 1, py + 7, 3, 1, faint); }
         else R(px - 1, py + h - 1, 8, 1, C.ember); // cut: a clean edge
@@ -420,6 +432,8 @@ function draw(now) {
   if (stumbling) frame = "rideB";
   else if (state.kickAt >= 0 && now - state.kickAt < KICK.length * ms) frame = KICK[Math.max(0, Math.floor((now - state.kickAt) / ms))];
   else if (state.v > 1 || (state.arrive && state.riderX < CENTRE - 1)) frame = beat % 2 ? "rideB" : "rideA";
+  // a kick, a stumble or a flash still playing out
+  if (stumbling || now - state.flashAt < 120 || (state.kickAt >= 0 && now - state.kickAt < KICK.length * ms)) lively = true;
   const shake = stumbling && !calm.matches ? (Math.floor(now / 45) % 2 ? 1 : -1) : 0;
   drawSprite(ctx, frame, Math.round(state.riderX) + shake, GROUND - 16, stumbling && calm.matches ? C.ember : line, now - state.flashAt < 120 ? C.gold : C.moss, state.board);
   if (state.guests && state.arrive) drawGuests(now, line);
@@ -494,7 +508,8 @@ function startCarry(t) {
 }
 
 // ---- the loop ----
-let raf = 0;
+let raf = 0, ran = false;
+const REST_V = 0.55 / (SPEED * FAST); // slower than this, friction leaves less than a pixel still to travel
 function step(now) {
   raf = 0;
   const dt = clamp((now - state.last) / 1000, 0, 0.05);
@@ -511,6 +526,7 @@ function step(now) {
     const toGo = T - state.dist;
     if (toGo < 60) state.v = Math.min(state.v, 4 + toGo * 0.6); // the lamplight slows you
     if (toGo < 26 && state.started) state.v = Math.max(state.v, 6); // and pulls you the last of the way
+    if (state.v < REST_V) state.v = 0;
     const moved = state.v * dt * FAST * SPEED;
     state.dist = Math.min(T, state.dist + moved);
 
@@ -574,9 +590,10 @@ function step(now) {
     if (!k.mk) for (const o of OBJ) if (o.k === "pin" && Math.abs(o.x - state.dist - k.x) < 3) { k.mk = o.mk || 2; break; }
   });
   draw(now); news(now);
-  raf = requestAnimationFrame(step);
+  // rest once the ride is still and nothing on screen is moving; the frame just painted is the one that stays
+  if (lively || state.arrive || state.v || state.flow || state.kites.length) raf = requestAnimationFrame(step);
 }
-function start() { if (!raf && state.phase === "ride" && !document.hidden) { state.last = performance.now(); raf = requestAnimationFrame(step); } }
+function start() { if (!raf && state.phase === "ride" && !document.hidden) { ran = true; state.last = performance.now(); raf = requestAnimationFrame(step); } }
 
 // ---- the kick (the beat logic of cover.js, plus a little help toward the door) ----
 function kick() {
@@ -680,6 +697,7 @@ function again() {
   document.documentElement.dataset.phase = "ride";
   rinkBtn.disabled = false;
   draw(performance.now()); news();
+  start(); // the heaps at the start steam
   say("back at the start of the road. compost.");
   rinkBtn.focus();
 }
@@ -712,12 +730,16 @@ new ResizeObserver(refit).observe(rinkBtn.parentElement);
 NARROW.addEventListener("change", refit);
 addEventListener("resize", refit); // a zoom changes devicePixelRatio without resizing the box
 
+// motion allowed again (or not): repaint, and wake a resting loop
+calm.addEventListener("change", () => { draw(performance.now()); if (ran) start(); });
+
 window.__demo = { state, finish, kick };
 
 // is anyone on air? a failed read just leaves the tower quiet
 import("./api.js").then(({ getJSON }) => getJSON("/public/radio")).then((data) => {
   onAir = Array.isArray(data?.channels) && data.channels.length > 0;
   if (onAir) draw(performance.now());
+  if (onAir && ran) start(); // the waves may need the resting loop
 }).catch(() => { /* the tower stands without waves */ });
 // the ride loop stops at the doors; the waves keep rippling there on their own slow tick until the run ends
 // (one more tick after it draws the still frame)

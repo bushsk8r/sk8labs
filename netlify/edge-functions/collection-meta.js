@@ -1,6 +1,7 @@
 // Link previews for one board: /collections/<title-slug> (or an old /<uuid>).
 // Preview fetchers never run view.js, so this rewrites the <!--meta--> block
-// of view.html with the board's own title and description.
+// of view.html with the board's own title and description, and puts what it
+// read at <!--board--> so view.js needn't read it again.
 // Plan: sk8labs-link-previews-plan.md (root). It can never break the page:
 // any failure returns view.html as it is.
 
@@ -13,6 +14,7 @@ const IMAGE_ALT =
 const GENERIC =
   "one board from the crate: things that were gathered, thought about and put in order, with a note on why.";
 const META_BLOCK = /<!--meta-->[\s\S]*?<!--\/meta-->/;
+const BOARD_MARK = "<!--board-->";
 
 function escapeHtml(value) {
   return String(value).replace(
@@ -65,6 +67,16 @@ function metaBlock(slug, collection, arrangement) {
     `<meta name="twitter:card" content="summary_large_image" />`,
     "<!--/meta-->",
   ].join("\n    ");
+}
+
+// the board for view.js, as a data block (not a script the CSP would refuse).
+// < > & and the two line separators are escaped, so nothing inside can end it.
+function boardBlock(slug, { collection, arrangement, items }) {
+  const json = JSON.stringify({ slug, collection, arrangement, items }).replace(
+    /[<>&\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+  return `<script type="application/json" id="boardData">${json}</script>`;
 }
 
 // The board list is kept for a minute in this instance's memory and requests
@@ -142,12 +154,25 @@ export default async (request, context) => {
   const html = await page.text();
   const headers = new Headers(page.headers);
   headers.delete("content-length");
-  if (!META_BLOCK.test(html)) return new Response(html, { status: 200, headers });
-  const out = html.replace(META_BLOCK, () =>
-    metaBlock(board.slug, board.data.collection, board.data.arrangement),
-  );
-  // only a board's own tags are cached (5 min, O2); every fallback stays live
-  headers.set("cache-control", "public, s-maxage=300");
+  // each on its own: one failing, or its marker missing, leaves the other
+  let out = html;
+  try {
+    out = out.replace(META_BLOCK, () =>
+      metaBlock(board.slug, board.data.collection, board.data.arrangement),
+    );
+  } catch {}
+  try {
+    out = out.replace(BOARD_MARK, () => boardBlock(board.slug, board.data));
+  } catch {}
+  if (out !== html) {
+    // the page now holds the board, so one made private mustn't outlive the
+    // API's own minute: browsers always ask again, the edge keeps it 60 s.
+    // every fallback stays live.
+    headers.set("cache-control", "public, max-age=0, must-revalidate, s-maxage=60");
+    // these are view.html's: a 304 on them would replay an old board
+    headers.delete("etag");
+    headers.delete("last-modified");
+  }
   return new Response(out, { status: 200, headers });
 };
 

@@ -33,6 +33,7 @@ const NAMES = { one: ["you", "agent"], two: ["player 1", "player 2"] };
 const turn = document.getElementById("rpsTurn");
 const throws = document.getElementById("rpsThrows");
 const result = document.getElementById("rpsResult");
+const clash = document.getElementById("rpsClash");
 const scoreLine = document.getElementById("rpsScore");
 const wipe = document.getElementById("rpsWipe");
 const picks = [...document.querySelectorAll(".pick")];
@@ -81,6 +82,28 @@ function showTurn() {
   else turn.textContent = "player 1, your throw. player 2, look away.";
 }
 
+// the two throws side by side. the loser takes the winner's own kind of beating
+// (play.css, by data-by: burnt, washed, flattened, covered, cut) and stays that way.
+function showClash(a, b) {
+  const winner = a === b ? null : ELEMENTS[a].beats[b] ? a : b;
+  const hand = (element, side) => {
+    const span = document.createElement("span");
+    span.className = `hand ${side}`;
+    const lost = winner !== null && element !== winner;
+    if (winner) span.classList.add(lost ? "lost" : "took");
+    // scissors leave two halves behind
+    for (let n = lost && winner === "scissors" ? 2 : 1; n > 0; n--) {
+      const face = document.createElement("span");
+      face.textContent = ELEMENTS[element].emoji;
+      span.append(face);
+    }
+    return span;
+  };
+  clash.dataset.by = winner ?? "draw";
+  clash.replaceChildren(hand(a, "left"), hand(b, "right")); // new nodes, so every round plays afresh
+  clash.hidden = false;
+}
+
 function settle(a, b) {
   const [nameA, nameB] = NAMES[state.mode];
   const s = state.score[state.mode];
@@ -100,6 +123,7 @@ function settle(a, b) {
     won = state.mode === "two";
     text = `${ELEMENTS[b].beats[a]}. ${state.mode === "one" ? "the agent wins" : "player 2 wins"}.`;
   }
+  showClash(a, b);
   result.textContent = text;
   result.classList.toggle("won", won);
   saveScore();
@@ -108,6 +132,7 @@ function settle(a, b) {
 
 function clearRound() {
   state.first = null;
+  clash.hidden = true;
   throws.textContent = "";
   result.textContent = "";
   result.classList.remove("won");

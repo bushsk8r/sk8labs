@@ -10,6 +10,8 @@ colors:
   avocado-blush: "#dda7a0"
   yarrow-moss: "#6f7843"
   indigo-dusk: "#2f4a6b"
+  moss-stub: "#5f673a"
+  ember-stub: "#d07c43"
 typography:
   display:
     fontFamily: "Rubik Bubbles, Patrick Hand, cursive"
@@ -46,6 +48,7 @@ rounded:
   wobble-2: "18px 225px 18px 255px / 255px 18px 225px 18px"
   rink: "14px 22px 12px 26px / 24px 12px 22px 14px"
   field: "10px 14px 9px 15px / 14px 9px 15px 10px"
+  bin: "26px 26px 14px 22px / 26px 26px 24px 12px"
   pill: "999px"
   focus: "6px"
   tab: "10px 14px 0 0 / 9px 12px 0 0"
@@ -82,6 +85,19 @@ components:
     textColor: "{colors.walnut-ink}"
     rounded: "{rounded.field}"
     padding: "1.2rem 1.3rem 1.4rem"
+  ticket-stub-moss:
+    backgroundColor: "{colors.moss-stub}"
+    textColor: "{colors.hemp-cream}"
+    padding: "1rem 0.9rem"
+  ticket-stub-ember:
+    backgroundColor: "{colors.ember-stub}"
+    textColor: "{colors.walnut-ink}"
+    padding: "1rem 0.9rem"
+  tag-chip:
+    backgroundColor: "{colors.dandelion-gold}"
+    textColor: "{colors.walnut-ink}"
+    rounded: "{rounded.wobble-2}"
+    padding: "0.05em 0.25em 0.1em 0.5em"
   chip-selected:
     backgroundColor: "{colors.walnut-ink}"
     textColor: "{colors.hemp-cream}"
@@ -184,9 +200,11 @@ A palette of eight natural dyes on warm hemp paper, with walnut ink for every li
 - **Indigo Dusk** (#2f4a6b): night. The application band and the ride's night sky.
 
 ### Tertiary
-- **Onion Ember** (#c46a2c): shapes only: wheels, the dusk sky, one ticket stub, the on-air lamp and the dial's current tick. Never small text.
-- **Yarrow Moss** (#6f7843): shapes only: trees, grass, shoes, dandelion stems, one ticket stub. Never small text.
-- **Avocado Blush** (#dda7a0): soft fills: the radio card (washed 40% into cream), the fourth sleeve dye and the tracklist's note patch (washed 40%), the sunrise sky, the note text patch, invalid-field and status dashes on night.
+- **Onion Ember** (#c46a2c): shapes only: wheels, the dusk sky, one ticket's dot, the on-air lamp and the dial's current tick. Never small text.
+- **Yarrow Moss** (#6f7843): shapes only: trees, grass, shoes, dandelion stems, one ticket's dot, and the crate's bin (washed 22% into cream). Never small text.
+- **Avocado Blush** (#dda7a0): soft fills: the radio card (washed 40% into cream), the fourth sleeve dye and the tracklist's note patch (washed 40%), the sunrise sky, invalid-field and status dashes on night.
+
+- **Moss Stub** (#5f673a) and **Ember Stub** (#d07c43): the two game ticket stubs, each a shade off its dye because they carry small words. Nowhere else.
 
 ### Neutral
 - **Hemp Cream** (#ede4d0): the page, stickers, game tickets, fields, midday sky, text on ink and dusk.
@@ -197,9 +215,9 @@ The dyes are listed in tonal ramps in the sidecar; the frontmatter is normative 
 ### Named Rules
 **The Never-Black Rule.** Ink is walnut (#2a221d), never pure black, for lines and text alike.
 
-**The Shapes-Only Rule.** Ember and moss are shapes, never small text. They have no job as words.
+**The Shapes-Only Rule.** Ember and moss are shapes, never small text. They have no job as words. Where small words must sit on one (a ticket's stub), the ground shifts a shade until they reach 4.5:1.
 
-**The Patch Rule.** Gold is for patches and level-up moments, not for general decoration. Its rarity is what makes a flowing trail or a board number feel earned.
+**The Patch Rule.** Gold is for patches and level-up moments, not for general decoration. Its rarity is what makes a flowing trail or a won round feel earned.
 
 **The Night Rule.** Dusk is night. It is used for the application band, the ride's night sky and the purist plaque's band (the gallery's door), and for nothing that is meant to be daytime.
 
@@ -231,6 +249,10 @@ The home page is its own narrower column: 880px, widening to 1400px from 900px u
 
 Touch targets are at least 44px (chips, nav links, summary, back-to-games chip, fields 52px). Spacing is rem-based and tight: 0.4, 0.6, 1, 1.5rem gaps do most of the work.
 
+The crate runs sideways: a **bin** holds one row of sleeves (each min(78%, 260px) wide, 1.4rem apart) that scrolls and snaps, with 3rem of room above for a rising record. At 600px and below the tag list drops from the whole sentence instead of from its button.
+
+Moving between pages, the page fades over in 0.2s and, from 701px up, the top bar stays put. With reduced motion, or in a browser without page transitions, the next page simply opens.
+
 ## Elevation & Depth
 
 Flat, no shadows, no gradients. Depth is drawn: a 3px ink line, a hang (the plaques hang on 3px ink strings from the doorways above them), and the contrast of solid versus dashed borders (a dashed item means "still in the studio, not open yet"). State is conveyed by movement, not lift: buttons rotate -2deg on hover, a plaque -1deg, a game ticket lifts 4px and tips 1deg. The doors rise 8px into place once (0.35s), and not at all with reduced motion. Menus and popovers do not exist here.
@@ -256,27 +278,30 @@ Hand-cut and tactile: thick walnut-ink lines, wobbly cut-paper corners, stickers
 - **Light (on the night band):** dandelion gold fill, ink text; hover flips to cream fill with ink text. Used for "send it in".
 - **Quiet button:** no fill, underlined, 1rem hand type at 80% ink, clay on hover, 44px tall ("skip the ride", "ride again").
 - **Text button:** no fill, underlined, in pixel type ("wash the path clean", "try again").
-- **Dial steps:** gold circles with a 3px ink line, 44px, ◀ ▶; they tilt -2deg on hover or focus and dim to half when there is nowhere to turn.
-- **Throw buttons (play, rock paper scissors):** cream, 2px ink line, wobble corners (mirrored on every second one), 52px tall, an emoji then the element's name; they tilt -2deg on hover and press to ink fill with cream text. A won round is a gold patch, 2px ink line, tipped -1.5deg.
+- **Dial steps:** gold circles with a 3px ink line, 44px, ◀ ▶; they tilt -2deg on hover or focus, give a small 28deg twist when turned (by click or arrow key), and dim to half when there is nowhere to turn.
+- **Throw buttons (play, rock paper scissors):** cream, 2px ink line, wobble corners (mirrored on every second one), 52px tall, an emoji then the element's name; they tilt -2deg on hover and press to ink fill with cream text. A won round is a gold patch, 2px ink line, tipped -1.5deg. Beside the words the two throws meet, and the loser stays beaten in the winner's own way: fire shrivels it, water washes it aside, rock flattens it, paper covers it, scissors cut it in two.
 
 ### Chips
 - **Style:** 2px ink border, wobble corners, min 44px tall, radio-driven.
 - **State:** selected is ink fill with cream text; a focus ring shows on the hidden radio's chip. Used in "gear up": the board alone on the home page (bushsk8r always wears the afro there), board and hair on the small rides.
 
+### Tag Sentence (the crate)
+On the bin's cream lip, one sentence in bubble type, clay, clamp(1.6rem, 4.4vw, 3rem): "show me boards about". Each picked tag is a gold chip (3px ink line, the mirrored wobble, Patrick Hand) with a drawn cross that takes it out; the button after it ("anything", then "+ and…") is dashed, and turns solid gold on hover or while open. Its list is a cream card with the rink wobble, one pill row per tag with a pixel count, gold on hover or focus. A change reshuffles the sleeves (0.45s, none with reduced motion). When nothing fits, a dashed cream note offers to drop each tag.
+
 ### Cards / Containers
 - **Plaques (the two ways in):** the home page's doors. Ink cards, 3px ink line, wobble corners, at least 12rem tall: a dyed band across the top (clay for tourist, dusk for purist) over a thin cream stripe, both hard stops; the name in gold bubble type, a cream line of what is behind the door, and a gold wavy-underlined way in at the foot. A ride that carried scraps pins them along the tourist plaque's foot in their own colours.
-- **Game tickets (play):** one per game, two side by side (stacked below 700px). A cream ticket, 3px ink line, the field wobble: a pixel "no. N" after a dye dot (2px ink ring), the name in Patrick Hand at clamp(1.6rem, 4vw, 2rem), the pitch; then a dyed stub (moss, ember) behind a 3px dashed ink tear line, the call to play ("take the board", "throw a hand") in pixel type reading bottom to top, cream on moss and ink on ember. The whole ticket is the link; it lifts 4px and tips 1deg on hover, still under reduced motion.
-- **Sleeves (the crate):** each board is a square record sleeve in a grid (min 230px), 3px ink line, the rink wobble, dyed from its own id, so the colour never shifts as boards come and go (`dyeOf()` in `collections/slugs.js`: clay, gold, dusk, blush, cream text on clay and dusk): the title in bubble type, up to three lines of description, a pixel foot (count, curator) and an ink disc with a gold label peeking out. The whole sleeve is the link; it lifts 6px and tips 1deg on hover (still under reduced motion). The last slot is an empty dashed sleeve, "your board here", that jumps to the application form; a clay "make things too? become a purist ↓" line under the lead does the same before the boards.
-- **A board's page:** a 340px column with the board's own sleeve (same dye, shrunk to its words: min 12rem, 8rem on a phone), its description and meta, and the liner notes (the arrangement: clay title, pixel act names, under a 3px dashed rule), sticky beside a **tracklist**: a pixel heading over a 3px ink rule, then one row per thing, labelled in one plain word (read, made, thought), numbered A1… for the first half and B1… for the rest, between 2px dashed rules; a thing still in the studio gets a dashed outline. One column at 700px and below. A board that isn't out shows a dashed "not here" sleeve, three ways on (the crate, play, the cover), then the small ride.
-- **Channel card (the radio):** a blush wash (40% avocado blush into hemp cream) inside a 3px ink line with the rink wobble; it fades in over 0.15s when you turn the dial (none with reduced motion). The head: a gold pill "on air" (2px ink line) holding the ember lamp (a 12px circle, 2px ink line), the name in clay with the description after it, smaller, a pixel "curated by", the playlist title in hand type (hidden without a title). The links: an ink plaque tab lettered "links" in pixel type on the top edge of a cream ticket (3px ink line, the field wobble, solid 2px ink rules between cells), each cell one link at least 48px tall and 9rem wide, wavy clay underline, a ↗, a gold patch on hover. From 700px the head and the links sit side by side, split by a 2px dashed ink line, the links centred top to bottom; narrower they stack with the dashed line between. Then, across the foot, the arrangement as a `details` why-note: shut, a cream strip with a 2px dashed ink line; open, the ink card with a gold summary; each act under a 1.1rem gold pixel "act N: <name>" heading, any table in it ruled on every row and column (2px solid, the text colour) and scrolling sideways when wide.
+- **Game tickets (play):** one per game, two side by side (stacked below 700px). A cream ticket, 3px ink line, the field wobble: a pixel "no. N" after a dye dot (2px ink ring), the name in Patrick Hand at clamp(1.6rem, 4vw, 2rem), the pitch; then a dyed stub (moss, ember) behind a 3px dashed ink tear line, the call to play ("take the board", "throw a hand") in pixel type reading bottom to top, cream on a darker moss (#5f673a) and ink on a lighter ember (#d07c43), each a shade off its dye so the small words reach 4.5:1; the dye dot keeps the true dye. The whole ticket is the link; it lifts 4px and tips 1deg on hover, still under reduced motion. Picked, its stub tears off and falls over the game that has already opened (0.45s, none under reduced motion).
+- **Sleeves (the crate):** each board is a square record sleeve in the bin's sideways row, 3px ink line, the rink wobble, dyed from its own id, so the colour never shifts as boards come and go (`dyeOf()` in `collections/slugs.js`: clay, gold, dusk, blush, cream text on clay and dusk): the title in bubble type, up to two lines of description, a pixel foot (count, curator) and an ink disc with a gold label peeking out. The whole sleeve is the link; on hover it lifts 6px and tips 1deg (still under reduced motion) and its record (`.record`, an ink disc with one groove, hidden behind the sleeve) comes up out of the crate, on keyboard focus too. Picked, the sleeve travels to its place on the board's page (0.45s, a view transition between pages; none under reduced motion or in a browser without it). The last slot is an empty dashed sleeve, "your board here", that jumps to the application form; a clay "make things too? become a purist ↓" line under the lead does the same before the boards.
+- **A board's page:** a 340px column with the board's own sleeve (same dye, shrunk to its words: min 12rem, 8rem on a phone), its description and meta, and the liner notes (the arrangement: clay title, pixel act names, under a 3px dashed rule), sticky beside a **tracklist**: a pixel heading over a 3px ink rule, then one row per thing, under a small pixel line when there is something to say ("noted : december 2026", an artifact's own date, "still in the studio"), numbered A1… for the first half and B1… for the rest, between 2px dashed rules; a thing still in the studio gets a dashed outline. One column at 700px and below. A board that isn't out shows a dashed "not here" sleeve, three ways on (the crate, play, the cover), then the small ride.
+- **Channel card (the radio):** a blush wash (40% avocado blush into hemp cream) inside a 3px ink line with the rink wobble; it slides in from the side the dial turned towards, at most 28px, over 0.28s (none with reduced motion). The head: a gold pill "on air" (2px ink line) holding the ember lamp (a 12px circle, 2px ink line), the name in clay with the description after it, smaller, a pixel "curated by", the playlist title in hand type (hidden without a title). The links: an ink plaque tab lettered "links" in pixel type on the top edge of a cream ticket (3px ink line, the field wobble, solid 2px ink rules between cells), each cell one link at least 48px tall and 9rem wide, wavy clay underline, a ↗, a gold patch on hover. From 700px the head and the links sit side by side, split by a 2px dashed ink line, the links centred top to bottom; narrower they stack with the dashed line between. Then, across the foot, the arrangement as a `details` why-note: shut, a cream strip with a 2px dashed ink line; open, the ink card with a gold summary; each act under a 1.1rem gold pixel "act N: <name>" heading, any table in it ruled on every row and column (2px solid, the text colour) and scrolling sideways when wide.
 - **Why-note (radio):** ink fill, cream text, gold headings, wobble corners; it states why a channel's playlist belongs together. On a crate board the same words are the sleeve's liner notes.
-- **Items:** 2px ink line, mirrored wobble, a pixel counter on the left; unseen items are dashed. A note's text sits on an avocado-blush patch.
+- **Items (in a tracklist):** a pixel number on the left, the words on the right, with no frame of their own; a thing still in the studio is dashed (2px, mirrored wobble). Pictures and video carry a 2px ink line and the wobble. A note's text sits on a blush patch washed 40% into cream.
 - **Shadow Strategy:** none; see Elevation & Depth.
 
 ### Inputs / Fields
 - **Style:** cream fill, 3px cream border so the field reads as a cream slab on the dusk band, field wobble, min 52px, hint text 0.85em, placeholder darkened to ~70% ink for contrast.
 - **Focus:** 3px gold outline offset 3px.
-- **Error:** the border turns blush and dashed, with a wavy blush-underlined cream message that starts with "↑". A status box uses a 2px dashed blush border; success uses a 2px dashed gold border.
+- **Error:** the border turns blush and dashed, with a wavy blush-underlined cream message that starts with "↑". A status box uses a 2px dashed blush border; success uses a 2px dashed gold border, with the applicant's own dashed sleeve dropping in under it (their name, what they make, "waiting for a maker").
 - **Honeypot:** a field off-screen, out of tab order and hidden from assistive tech.
 
 ### Navigation
