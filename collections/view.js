@@ -2,6 +2,7 @@
 // every string from the API goes in through textContent, except the html the
 // API renders from markdown (markdownBody); urls only if https.
 import {
+  API,
   getJSON,
   el,
   markdownBody,
@@ -114,6 +115,23 @@ function artifactBody(artifact) {
   return box.childNodes.length ? box : null;
 }
 
+// an uploaded source's picture, as the API sends it: only ever a path on the
+// API itself
+function sourcePicture(image) {
+  if (typeof image?.url !== "string" || !image.url.startsWith("/public/collections/")) return null;
+  const box = el("div", "work");
+  const img = el("img");
+  img.src = `${API}${image.url}`;
+  img.alt = image.alt ?? "";
+  img.loading = "lazy";
+  if (image.width && image.height) {
+    img.width = image.width;
+    img.height = image.height;
+  }
+  box.append(img);
+  return box;
+}
+
 // a record's two sides: the first half of the board is side A, the rest side B
 function trackNo(index, count) {
   const sideA = Math.ceil(count / 2);
@@ -133,6 +151,7 @@ function item(entry, index, count) {
     kindParts.push(noted ? `noted : ${noted}` : "noted");
     titleNode = el("span", "itemTitle", note.title);
     if (entry.visible && note.content) body = markdownBody(note.content.html, note.content.text, "noteText");
+    if (entry.visible) body = [...body, sourcePicture(note.image)].filter(Boolean);
   } else if (entry.kind === "artifact") {
     const art = entry.artifact;
     // the artifact's own "when made" text, as written; empty shows nothing
@@ -147,7 +166,9 @@ function item(entry, index, count) {
       ? externalLink(href, src.title, "itemTitle")
       : el("span", "itemTitle", src.title);
     // an external source shows title, link and medium only; its text never goes public
-    if (entry.visible && src.artifact) body = [artifactBody(src.artifact)].filter(Boolean);
+    if (entry.visible) {
+      body = [src.artifact && artifactBody(src.artifact), sourcePicture(src.image)].filter(Boolean);
+    }
   }
 
   // an external source is always "visible" by the API's rule; only things

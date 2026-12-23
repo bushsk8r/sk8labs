@@ -67,6 +67,34 @@ function metaBlock(slug, collection, arrangement) {
   ].join("\n    ");
 }
 
+// The board list is kept for a minute in this instance's memory and requests
+// arriving together share one fetch: every /collections/<anything> needs it, and
+// a stranger looping made-up slugs would otherwise spend the API's read
+// allowance. A failure is kept only 5 seconds.
+const LIST_MS = 60_000;
+const LIST_FAILED_MS = 5_000;
+let list = null; // { expires, answer: Promise<{ status, collections? }> }
+
+function boardList(get) {
+  if (list && Date.now() < list.expires) return list.answer;
+  const entry = { expires: Infinity }; // in flight
+  entry.answer = (async () => {
+    try {
+      const res = await get("/public/collections");
+      if (!res.ok) return { status: res.status };
+      const { collections } = await res.json();
+      return { status: 200, collections: Array.isArray(collections) ? collections : [] };
+    } catch {
+      return { status: 0 };
+    }
+  })().then((answer) => {
+    entry.expires = Date.now() + (answer.status === 200 ? LIST_MS : LIST_FAILED_MS);
+    return answer;
+  });
+  list = entry;
+  return entry.answer;
+}
+
 async function fetchBoard(segment) {
   const base = (Netlify.env.get("ATELIER_API_URL") || "https://api.sk8.studio").replace(/\/+$/, "");
   const get = (path) =>
@@ -76,10 +104,9 @@ async function fetchBoard(segment) {
     });
   try {
     // the API reads by id only: find the slug (or uuid) in the list first
-    const listRes = await get("/public/collections");
-    if (!listRes.ok) return { status: listRes.status };
-    const { collections } = await listRes.json();
-    const found = findBoard(Array.isArray(collections) ? collections : [], segment);
+    const listed = await boardList(get);
+    if (listed.status !== 200) return { status: listed.status };
+    const found = findBoard(listed.collections, segment);
     if (!found) return { status: 404 };
     const res = await get(`/public/collections/${found.board.id}`);
     if (res.status === 404) return { status: 404 };

@@ -81,6 +81,13 @@ function elementEmoji(element) {
 
 exports.handler = async (event, context) => {
   const elementParam = event.queryStringParameters?.element;
+  // only the three of a regular game: anything else used to throw a 500
+  if (!Object.hasOwn(result, elementParam ?? "")) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ message: "element must be rock, paper or scissors" }),
+    };
+  }
   const playBall = play(elementParam, 0)
   return {
     statusCode: 200,
