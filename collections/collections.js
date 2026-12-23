@@ -45,20 +45,52 @@ function button(className, text, onClick) {
 }
 
 // one moving moment: the sleeves reshuffle when the sentence changes
+let shuffles = 0;
 function shuffle(change) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || still) return change();
+  // every sleeve is only named while they reshuffle (cover.css): between pages just the picked one is
+  const mine = ++shuffles;
+  document.documentElement.classList.add("shuffling");
   const t = document.startViewTransition(change);
   t.ready.catch(() => {});
-  t.finished.catch(() => {});
+  t.finished.catch(() => {}).then(() => {
+    if (mine === shuffles) document.documentElement.classList.remove("shuffling");
+  });
 }
+
+// the picked sleeve travels to its board's page. what it says goes ahead in
+// sessionStorage, so view.js can dress that page's sleeve before the API answers.
+function carry(li, held) {
+  putBack();
+  li.classList.add("going");
+  try {
+    sessionStorage.setItem("sk8-sleeve", JSON.stringify(held));
+  } catch {
+    // no storage: the board page opens as it always did
+  }
+}
+
+function putBack() {
+  for (const li of list.querySelectorAll(".going")) li.classList.remove("going");
+}
+
+// coming back with the browser's back button, the sleeve returns to its slot first
+addEventListener("pagereveal", (event) => {
+  if (event.viewTransition) event.viewTransition.finished.catch(() => {}).then(putBack);
+  else putBack();
+});
 
 function sleeve(entry, slug) {
   const li = el("li");
   const a = el("a", `sleeve ${dyeOf(entry.id)}`);
   // pretty path: Netlify's _redirects and serve.json both answer it with view.html
   a.href = `/collections/${slug}`;
-  a.style.viewTransitionName = `board-${slug}`;
+  li.style.setProperty("--board", `board-${slug}`);
+  a.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // a new tab: this page stays put
+    carry(li, { slug, title: entry.title, dye: dyeOf(entry.id), count: things(total(entry.counts)) });
+  });
 
   a.append(el("span", "sleeveTitle", entry.title));
   if (entry.description) a.append(el("span", "sleeveSay", entry.description));
@@ -72,7 +104,10 @@ function sleeve(entry, slug) {
   disc.setAttribute("aria-hidden", "true");
   foot.append(meta, disc);
   a.append(foot);
-  li.append(a);
+  // the record behind the sleeve: it comes up out of the crate when the sleeve is pointed at
+  const record = el("span", "record");
+  record.setAttribute("aria-hidden", "true");
+  li.append(record, a);
   return li;
 }
 
@@ -81,7 +116,7 @@ function yours() {
   const li = el("li");
   const a = el("a", "sleeve yours");
   a.href = "#apply";
-  a.style.viewTransitionName = "board-yours";
+  li.style.setProperty("--board", "board-yours");
   a.append(
     el("span", "sleeveTitle", "your board here"),
     el("span", "sleeveFoot pixel", "become a purist ↓"),

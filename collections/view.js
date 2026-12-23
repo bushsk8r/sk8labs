@@ -1,6 +1,7 @@
 // one board: the arrangement (why these, in this order), then each item.
 // every string from the API goes in through textContent, except the html the
 // API renders from markdown (markdownBody); urls only if https.
+// on Netlify the board usually arrives with the page (collection-meta.js).
 import {
   API,
   getJSON,
@@ -42,6 +43,22 @@ function say(text, retry) {
     btn.type = "button";
     btn.addEventListener("click", load);
     status.append(btn);
+  }
+}
+
+// a sleeve picked in the crate travels here (collections.js carry): dress this
+// page's sleeve the same before the first paint, so it lands as itself. the
+// script tag's blocking="render" is what makes this run in time.
+function catchSleeve() {
+  try {
+    const held = JSON.parse(sessionStorage.getItem("sk8-sleeve"));
+    if (!held || held.slug !== boardKey() || !/^dye[0-3]$/.test(held.dye)) return;
+    $("boardTitle").textContent = held.title;
+    $("boardCount").textContent = held.count;
+    $("boardSleeve").className = `sleeve ${held.dye}`;
+    $("boardSleeve").style.viewTransitionName = `board-${held.slug}`;
+  } catch {
+    // nothing carried, or no storage: load() fills the sleeve in
   }
 }
 
@@ -207,11 +224,22 @@ function why(arrangement) {
   box.hidden = false;
 }
 
-async function load() {
-  const key = boardKey();
-  if (!key) return notFound();
+// the board the edge function put in the page. taken once: "try again", and any
+// page without it, reads the API.
+function carriedBoard() {
+  const node = $("boardData");
+  if (!node) return null;
+  let data = null;
+  try {
+    data = JSON.parse(node.textContent);
+  } catch {}
+  node.remove();
+  return typeof data?.collection?.id === "string" && Array.isArray(data.items) ? data : null;
+}
+
+// the board from the API, with its slug; null once the page has said why not
+async function readBoard(key) {
   say("opening the board…");
-  let data;
   try {
     // the API reads by id only: a slug is found in the list first
     const { collections } = await getJSON("/public/collections");
@@ -219,24 +247,27 @@ async function load() {
     // an unknown slug is not here; an unlisted uuid is still asked of the API
     // (the list may be briefly stale), which answers 404 for a private board
     const id = found?.board?.id ?? (UUID.test(key) ? key : null);
-    if (!id) return notFound();
-    data = await getJSON(`/public/collections/${id}`);
-    // an old uuid link moves to the slug URL
-    if (found && key.toLowerCase() !== found.slug) {
-      history.replaceState(null, "", `/collections/${found.slug}`);
+    if (!id) {
+      notFound();
+      return null;
     }
+    const data = await getJSON(`/public/collections/${id}`);
+    return { ...data, slug: found?.slug };
   } catch (err) {
-    if (err.status === 404) return notFound();
-    say(
-      err.status === 429
-        ? "the crate is busy right now."
-        : "the board didn't open. nothing is lost.",
-      true,
-    );
-    return;
+    if (err.status === 404) notFound();
+    else {
+      say(
+        err.status === 429
+          ? "the crate is busy right now."
+          : "the board didn't open. nothing is lost.",
+        true,
+      );
+    }
+    return null;
   }
+}
 
-  const { collection, arrangement, items } = data;
+function render({ collection, arrangement, items }) {
   document.title = `${collection.title} — the crate — sk8 studio`;
   $("boardTitle").textContent = collection.title;
   $("boardSleeve").className = `sleeve ${dyeOf(collection.id)}`;
@@ -260,4 +291,18 @@ async function load() {
   status.hidden = true;
 }
 
+async function load() {
+  const key = boardKey();
+  if (!key) return notFound();
+  // no await when the board came with the page: it is filled in at once
+  const data = carriedBoard() ?? (await readBoard(key));
+  if (!data) return;
+  // an old uuid link moves to the slug URL
+  if (data.slug && key.toLowerCase() !== data.slug) {
+    history.replaceState(null, "", `/collections/${data.slug}`);
+  }
+  render(data);
+}
+
+catchSleeve();
 load();

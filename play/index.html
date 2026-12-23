@@ -155,9 +155,13 @@
           <button class="pick" type="button" data-element="water"><span aria-hidden="true">🌊</span> water</button>
         </div>
 
-        <div class="verdict" role="status" aria-live="polite">
-          <p class="pixel" id="rpsThrows"></p>
-          <p id="rpsResult"></p>
+        <div class="verdict">
+          <!-- the two throws meeting, drawn by elements.js; the words beside it say the same -->
+          <div class="clash" id="rpsClash" aria-hidden="true" hidden></div>
+          <div role="status" aria-live="polite">
+            <p class="pixel" id="rpsThrows"></p>
+            <p id="rpsResult"></p>
+          </div>
         </div>
 
         <div class="rideBar">

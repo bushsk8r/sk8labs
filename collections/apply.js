@@ -1,7 +1,7 @@
 // the application form: POST /public/applications (plan phase 4).
 // the API answers 201 { ok: true } for every valid body, so "sent" never means
 // "we know you" — and a failure never clears what was typed.
-import { postJSON } from "../api.js";
+import { postJSON, el } from "../api.js";
 
 const form = document.getElementById("applyForm");
 const send = document.getElementById("applySend");
@@ -106,7 +106,7 @@ form.addEventListener("submit", async (event) => {
 
   // sent: say what happens next, and don't leave the fields to be re-sent.
   const name = form.elements.name.value.trim();
-  for (const el of form.querySelectorAll(".field, .sendRow, .trap")) el.hidden = true;
+  for (const part of form.querySelectorAll(".field, .sendRow, .trap")) part.hidden = true;
   setSending(false);
   say("");
   const ride = document.createElement("a");
@@ -116,6 +116,16 @@ form.addEventListener("submit", async (event) => {
     `thanks, ${name}. it's in. a maker will write back by email. `,
     ride,
   );
+  // their own sleeve, still dashed: not open yet, like the empty slot in the crate.
+  // hidden from assistive tech: it only repeats their own words
+  const sleeve = el("div", "sleeve yours landed");
+  sleeve.setAttribute("aria-hidden", "true");
+  sleeve.append(
+    el("span", "sleeveTitle", name),
+    el("span", "sleeveSay", payload.make),
+    el("span", "sleeveFoot pixel", "waiting for a maker"),
+  );
+  done.after(sleeve);
   done.hidden = false;
   done.setAttribute("tabindex", "-1");
   done.focus();
