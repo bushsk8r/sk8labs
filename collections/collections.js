@@ -6,6 +6,7 @@
 import { getJSON, el, curatorName, things } from "../api.js";
 import { assignSlugs, dyeOf } from "./slugs.js";
 
+const shelf = document.getElementById("shelf");
 const status = document.getElementById("status");
 const bin = document.getElementById("bin");
 const lip = document.getElementById("lip");
@@ -275,13 +276,16 @@ addEventListener("popstate", () => {
   shuffle(() => render());
 });
 
+// "loading" holds the bin's room (cover.css): it goes however the load ends
 async function load() {
+  shelf.classList.add("loading");
   say("opening the crate…");
   bin.hidden = true;
   let data;
   try {
     data = await getJSON("/public/collections");
   } catch (err) {
+    shelf.classList.remove("loading");
     say(
       err.status === 429
         ? "the crate is busy right now."
@@ -290,6 +294,7 @@ async function load() {
     );
     return;
   }
+  shelf.classList.remove("loading");
   boards = Array.isArray(data?.collections) ? data.collections : [];
   if (!boards.length) {
     say("no boards yet.");

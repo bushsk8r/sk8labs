@@ -295,14 +295,26 @@ async function load() {
   const key = boardKey();
   if (!key) return notFound();
   // no await when the board came with the page: it is filled in at once
-  const data = carriedBoard() ?? (await readBoard(key));
+  const carried = carriedBoard();
+  const data = carried ?? (await readBoard(key));
   if (!data) return;
   // an old uuid link moves to the slug URL
   if (data.slug && key.toLowerCase() !== data.slug) {
     history.replaceState(null, "", `/collections/${data.slug}`);
   }
   render(data);
+  // a board that came with the page is simply there: nothing to announce
+  if (!carried) $("ready").textContent = `board ready, ${things((data.items ?? []).length)}`;
 }
+
+// the sleeve's side only sticks while it fits under the top bar (cover.css)
+function fitSide() {
+  const side = $("head");
+  // 96: the 5rem it sticks at, and a little air below
+  side.classList.toggle("fits", side.offsetHeight + 96 <= innerHeight);
+}
+new ResizeObserver(fitSide).observe($("head"));
+addEventListener("resize", fitSide);
 
 catchSleeve();
 load();

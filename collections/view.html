@@ -78,9 +78,11 @@
           <div id="why" class="liner" hidden></div>
         </div>
 
-        <div class="tracks" id="body" aria-live="polite">
+        <div class="tracks" id="body">
           <h2 class="pixel tracksTitle" id="tracksTitle" hidden>tracklist</h2>
           <p id="status" role="status">opening the board…</p>
+          <!-- heard, not seen: one short line once a fetched board is in (view.js) -->
+          <p id="ready" class="visually-hidden" role="status"></p>
           <ol id="items" class="tracklist" role="list" aria-labelledby="tracksTitle" hidden></ol>
           <p class="note" id="legend" hidden>
             dashed things are still in the studio: you see why they're here, not what they are yet.

@@ -637,7 +637,8 @@ a.ticket:hover {
 .markdown blockquote {
   padding-left: 0.8em;
   border-left: 3px solid var(--clay);
-  color: var(--clay);
+  /* small text: the ink around it (cream inside an open arrangement) */
+  color: inherit;
 }
 .markdown code { font-size: 0.92em; }
 .markdown pre { overflow-x: auto; white-space: pre; }
@@ -814,6 +815,7 @@ a.ticket:hover {
 /* the description rides in the heading after the name, smaller */
 .channelDesc {
   font-size: 0.55em;
+  color: var(--ink);
 }
 
 /* the playlist carries the weight under the name, set off by a dashed rule */
@@ -906,6 +908,11 @@ a.ticket:hover {
   color: var(--ink);
 }
 
+/* inside the link: the table and its scroll box cut off a ring drawn outside */
+.linksTable a:focus-visible {
+  outline-offset: -6px;
+}
+
 /* the head and the links side by side once there's room; the arrangement
    runs under both. narrow, they stack with the dashed rule between. */
 .channelHead {
@@ -955,6 +962,8 @@ a.ticket:hover {
   display: flex;
   align-items: center;
   min-height: 44px;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
   font-size: 1em;
   cursor: pointer;
   text-decoration: underline;
@@ -964,6 +973,15 @@ a.ticket:hover {
 .channel .why[open] summary {
   color: var(--gold);
   margin-bottom: 0.4rem;
+}
+
+.channel .why[open] :focus-visible {
+  outline-color: var(--cream);
+}
+
+/* the ring stays on the ink: drawn outside, its top edge lands on the light card */
+.channel .why[open] summary:focus-visible {
+  outline-offset: -3px;
 }
 
 .channel .why .actName {
@@ -1177,6 +1195,11 @@ main > section.nightBand {
 /* on a phone the site nav leaves the top bar and becomes a bar pinned to the bottom of the screen;
    the body keeps room for it so the page end is never hidden under it */
 @media (max-width: 700px) {
+  /* and a tabbed-to thing scrolls up clear of it */
+  html {
+    scroll-padding-bottom: calc(56px + env(safe-area-inset-bottom) + 1rem);
+  }
+
   body {
     padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
@@ -1269,6 +1292,26 @@ main > section.nightBand {
 
 .binCount {
   padding: 1rem 1.2rem 0;
+}
+
+/* while the boards load, the waiting line holds the bin's room, so the form below
+   doesn't jump (the sum: margin, lip, count and a sleeve in its row). the studio-only
+   line holds its place unseen. with no script nothing loads, so nothing is held */
+@media (scripting: enabled) {
+  .crate.loading #status {
+    min-height: calc(min(260px, 70vw - 45px) + 16.5rem);
+  }
+
+  .crate.loading #order[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+}
+
+@media (scripting: enabled) and (min-width: 601px) {
+  .crate.loading #status {
+    min-height: calc(min(260px, 70vw - 45px) + 17.5rem);
+  }
 }
 
 /* ol.flip: beats the reset's ol[role="list"] { padding: 0 } */
@@ -1679,9 +1722,13 @@ a.sleeve:is(.dye0, .dye2):hover { color: var(--cream); }
   grid-template-columns: minmax(0, 340px);
 }
 
-.boardSide {
-  position: sticky;
-  top: 1.5rem;
+/* it stays in view under the top bar, but only while all of it fits the window
+   (view.js says when): stuck and taller, its end could never be reached */
+@media (min-width: 701px) {
+  .boardSide.fits {
+    position: sticky;
+    top: 5rem;
+  }
 }
 
 .boardSide > * + * {
@@ -1761,10 +1808,6 @@ a.sleeve:is(.dye0, .dye2):hover { color: var(--cream); }
   .crateBoard,
   .crateBoard.alone {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .boardSide {
-    position: static;
   }
 
   .boardSide .sleeve {
