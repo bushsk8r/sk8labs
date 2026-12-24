@@ -257,27 +257,35 @@ canvas {
   color: var(--clay);
 }
 
-/* the cover's radio link while the ride shows the tower on air (entrance.js):
-   a gold patch that comes and goes for 5s (4 × 1.25s = entrance.js AIR_MS — change both), then holds;
-   held from the start when motion is reduced, and when the studio comes back into view after the run */
+/* the cover's radio link while the ride shows the tower on air (entrance.js): an "on air" lamp
+   beside the plain link, so it never reads as the current page. it blinks for 5s
+   (4 × 1.25s = entrance.js AIR_MS — change both), then stays lit; lit from the start when motion
+   is reduced, and when the studio comes back into view after the run */
 .top nav a.onAir {
-  padding-inline: 0.6rem;
-  border-radius: 999px;
-  background: var(--gold);
+  gap: 0.35rem;
+}
+
+.top nav a.onAir::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--ember);
+  border: 2px solid currentColor;
+  border-radius: 50%;
   animation: onAirBlink 1.25s steps(1, end) 4;
 }
 
-.top nav a.onAir.airStill {
+.top nav a.onAir.airStill::before {
   animation: none;
 }
 
 @keyframes onAirBlink {
-  0% { background: var(--gold); }
-  50% { background: transparent; }
+  0% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .top nav a.onAir {
+  .top nav a.onAir::before {
     animation: none;
   }
 }
@@ -637,7 +645,8 @@ a.ticket:hover {
 .markdown blockquote {
   padding-left: 0.8em;
   border-left: 3px solid var(--clay);
-  color: var(--clay);
+  /* small text: the ink around it (cream inside an open arrangement) */
+  color: inherit;
 }
 .markdown code { font-size: 0.92em; }
 .markdown pre { overflow-x: auto; white-space: pre; }
@@ -724,11 +733,6 @@ a.ticket:hover {
   cursor: pointer;
 }
 
-.dialStop:focus-visible {
-  outline: 3px solid var(--cream);
-  outline-offset: -5px;
-}
-
 .dialTick {
   width: 4px;
   height: 14px;
@@ -736,8 +740,7 @@ a.ticket:hover {
   border-radius: 2px;
 }
 
-.dialStop:hover .dialTick,
-.dialStop:focus-visible .dialTick {
+.dialStop:hover .dialTick {
   height: 20px;
 }
 
@@ -753,12 +756,47 @@ a.ticket:hover {
   transition: transform 0.15s ease-out;
 }
 
-.dialSay {
+/* every station by name under the dial; many of them scroll inside the list */
+ul.dialNames {
   grid-column: 1 / -1;
-  text-align: center;
-  min-height: 1.4em;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  max-height: 12rem;
+  overflow-y: auto;
   min-width: 0;
+  margin: 0;
+  padding: 6px;
+}
+
+.dialNames li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dialName {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: var(--wobble);
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.dialName:focus-visible {
+  outline-offset: 2px;
+}
+
+.dialName[aria-current="true"] {
+  background: var(--gold);
+  text-decoration: underline wavy 2px;
+  text-underline-offset: 0.25em;
 }
 
 /* --way: 1 the dial turned right, -1 left (radio.js). never slides further than the page's own edge */
@@ -814,6 +852,7 @@ a.ticket:hover {
 /* the description rides in the heading after the name, smaller */
 .channelDesc {
   font-size: 0.55em;
+  color: var(--ink);
 }
 
 /* the playlist carries the weight under the name, set off by a dashed rule */
@@ -906,6 +945,11 @@ a.ticket:hover {
   color: var(--ink);
 }
 
+/* inside the link: the table and its scroll box cut off a ring drawn outside */
+.linksTable a:focus-visible {
+  outline-offset: -6px;
+}
+
 /* the head and the links side by side once there's room; the arrangement
    runs under both. narrow, they stack with the dashed rule between. */
 .channelHead {
@@ -955,6 +999,8 @@ a.ticket:hover {
   display: flex;
   align-items: center;
   min-height: 44px;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
   font-size: 1em;
   cursor: pointer;
   text-decoration: underline;
@@ -964,6 +1010,15 @@ a.ticket:hover {
 .channel .why[open] summary {
   color: var(--gold);
   margin-bottom: 0.4rem;
+}
+
+.channel .why[open] :focus-visible {
+  outline-color: var(--cream);
+}
+
+/* the ring stays on the ink: drawn outside, its top edge lands on the light card */
+.channel .why[open] summary:focus-visible {
+  outline-offset: -3px;
 }
 
 .channel .why .actName {
@@ -1177,6 +1232,11 @@ main > section.nightBand {
 /* on a phone the site nav leaves the top bar and becomes a bar pinned to the bottom of the screen;
    the body keeps room for it so the page end is never hidden under it */
 @media (max-width: 700px) {
+  /* and a tabbed-to thing scrolls up clear of it */
+  html {
+    scroll-padding-bottom: calc(56px + env(safe-area-inset-bottom) + 1rem);
+  }
+
   body {
     padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
@@ -1269,6 +1329,26 @@ main > section.nightBand {
 
 .binCount {
   padding: 1rem 1.2rem 0;
+}
+
+/* while the boards load, the waiting line holds the bin's room, so the form below
+   doesn't jump (the sum: margin, lip, count and a sleeve in its row). the studio-only
+   line holds its place unseen. with no script nothing loads, so nothing is held */
+@media (scripting: enabled) {
+  .crate.loading #status {
+    min-height: calc(min(260px, 70vw - 45px) + 16.5rem);
+  }
+
+  .crate.loading #order[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+}
+
+@media (scripting: enabled) and (min-width: 601px) {
+  .crate.loading #status {
+    min-height: calc(min(260px, 70vw - 45px) + 17.5rem);
+  }
 }
 
 /* ol.flip: beats the reset's ol[role="list"] { padding: 0 } */
@@ -1679,9 +1759,13 @@ a.sleeve:is(.dye0, .dye2):hover { color: var(--cream); }
   grid-template-columns: minmax(0, 340px);
 }
 
-.boardSide {
-  position: sticky;
-  top: 1.5rem;
+/* it stays in view under the top bar, but only while all of it fits the window
+   (view.js says when): stuck and taller, its end could never be reached */
+@media (min-width: 701px) {
+  .boardSide.fits {
+    position: sticky;
+    top: 5rem;
+  }
 }
 
 .boardSide > * + * {
@@ -1704,6 +1788,18 @@ a.sleeve:is(.dye0, .dye2):hover { color: var(--cream); }
 
 .joinNudge a {
   color: var(--clay);
+}
+
+/* the foot of a board: the way on (view.js) */
+.boardFoot {
+  margin-top: 1.5rem;
+}
+
+.boardFoot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
 }
 
 .liner {
@@ -1761,10 +1857,6 @@ a.sleeve:is(.dye0, .dye2):hover { color: var(--cream); }
   .crateBoard,
   .crateBoard.alone {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .boardSide {
-    position: static;
   }
 
   .boardSide .sleeve {

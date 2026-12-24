@@ -58,7 +58,7 @@ const $ = (id) => document.getElementById(id);
 const status = $("status");
 const dial = $("dial");
 const stops = $("stops");
-const dialSay = $("dialSay");
+const names = $("names");
 const dialLive = $("dialLive");
 const channelEl = $("channel");
 const mark = el("li", "dialMark");
@@ -117,12 +117,12 @@ function show(index, announce, way = 1) {
   } else why.hidden = true;
 
 
-  const stopBtns = [...stops.querySelectorAll("button")];
-  stopBtns.forEach((b, i) => {
+  names.querySelectorAll("button").forEach((b, i) => {
     if (i === at) b.setAttribute("aria-current", "true");
     else b.removeAttribute("aria-current");
   });
   placeMark();
+  keepNameInView();
   if (announce) {
     // the card slides in from the side the dial turned towards, none with reduced motion
     if (!reduced.matches) {
@@ -132,7 +132,6 @@ function show(index, announce, way = 1) {
       channelEl.classList.add("fade");
     }
   }
-  dialSay.textContent = channels.length > 1 ? c.name : "";
   if (announce) dialLive.textContent = `channel ${at + 1} of ${channels.length}: ${c.name}`;
   // the url remembers the station, so a shared link tunes to it
   try {
@@ -153,8 +152,14 @@ function placeMark() {
   face.scrollTo({ left, behavior: reduced.matches ? "auto" : "smooth" });
 }
 
-function stopSay(i) {
-  dialSay.textContent = channels[i]?.name ?? "";
+// many stations: the list of names scrolls inside itself, never the page
+function keepNameInView() {
+  const btn = names.querySelectorAll("button")[at];
+  if (btn) names.scrollTop = btn.offsetTop - (names.clientHeight - btn.offsetHeight) / 2;
+}
+
+function tune(i) {
+  if (i !== at) show(i, true, i < at ? -1 : 1);
 }
 
 function buildDial() {
@@ -163,15 +168,28 @@ function buildDial() {
       const li = el("li");
       const b = el("button", "dialStop");
       b.type = "button";
-      b.setAttribute("aria-label", c.name);
+      b.tabIndex = -1;
+      b.title = c.name;
       b.append(el("span", "dialTick"));
-      b.addEventListener("click", () => i !== at && show(i, true, i < at ? -1 : 1));
-      for (const ev of ["mouseenter", "focus"]) b.addEventListener(ev, () => stopSay(i));
-      for (const ev of ["mouseleave", "blur"]) b.addEventListener(ev, () => stopSay(at));
+      b.addEventListener("click", () => {
+        tune(i);
+        // focus moves to the name: the tick is hidden from screen readers
+        names.querySelectorAll("button")[i].focus({ preventScroll: true });
+      });
       li.append(b);
       return li;
     }),
     mark,
+  );
+  names.replaceChildren(
+    ...channels.map((c, i) => {
+      const li = el("li");
+      const b = el("button", "dialName", c.name);
+      b.type = "button";
+      b.addEventListener("click", () => tune(i));
+      li.append(b);
+      return li;
+    }),
   );
   const many = channels.length > 1;
   dial.hidden = !many;
@@ -189,9 +207,9 @@ $("next").addEventListener("click", () => step(1));
 dial.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
   e.preventDefault();
-  const inStops = stops.contains(document.activeElement);
+  const inNames = names.contains(document.activeElement);
   step(e.key === "ArrowLeft" ? -1 : 1);
-  if (inStops) stops.querySelectorAll("button")[at]?.focus();
+  if (inNames) names.querySelectorAll("button")[at]?.focus();
 });
 window.addEventListener("resize", () => channels.length && placeMark());
 

@@ -58,12 +58,35 @@
     </header>
 
     <main id="main">
-      <!-- the long road in: the ride ends at the two ways in. 404.html and collections/view.html keep the small endless ride (cover.js). -->
+      <!-- the two ways in come first; the long road in below them ends at the studio. 404.html and collections/view.html keep the small endless ride (cover.js). -->
       <section class="entrance" id="top" aria-labelledby="entranceTitle">
         <div class="head">
           <h1 id="entranceTitle">sk8 studio</h1>
           <p class="lead">a space where you are free to play.</p>
+          <p class="what">sk8 studio is where makers gather what they find, work on it, and publish it as small magazines called zines.</p>
         </div>
+
+        <!-- the two ways in -->
+        <section class="doors" id="doors" aria-labelledby="doorsTitle">
+          <h2 id="doorsTitle">two ways in</h2>
+          <ul class="plaques" role="list">
+            <li>
+              <a class="plaque tourist" href="collections/">
+                <span class="pName">tourist</span>
+                <span class="pSay">browse public collections from the studio.</span>
+                <span class="pGo">open the crate →</span>
+              </a>
+            </li>
+            <li>
+              <a class="plaque purist" href="https://gallery.sk8.studio" target="_blank" rel="noopener noreferrer" aria-describedby="purist-key">
+                <span class="pName">purist</span>
+                <span class="pSay">read finished zines.</span>
+                <span class="pSay" id="purist-key">the keyword is <strong>welcome</strong>.</span>
+                <span class="pGo">open the gallery ↗<span class="visually-hidden"> (opens in a new tab)</span></span>
+              </a>
+            </li>
+          </ul>
+        </section>
 
         <!-- the distance ribbon: decorative, the same news is spoken through #live -->
         <div class="ribbon" aria-hidden="true">
@@ -82,9 +105,27 @@
         </button>
         <div class="rideBar">
           <p id="hint">click the rink or press space to kick. keep a steady beat.</p>
-          <button class="quiet" id="skipBtn" type="button">skip the ride</button>
+          <button class="quiet" id="skipBtn" type="button">skip to the end</button>
         </div>
         <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+
+        <!-- your road in: this visitor's own ride, as words and a strip, shown on arrival. filled by entrance.js -->
+        <div class="roadIn" id="roadIn">
+          <h2 class="pixel" id="roadTitle" tabindex="-1">your road in</h2>
+          <div class="roadStrip" aria-hidden="true">
+            <div class="bar" id="roadBar"></div>
+            <ol class="stops">
+              <li>compost</li>
+              <li>analyse</li>
+              <li>edit</li>
+              <li>open source</li>
+            </ol>
+          </div>
+          <p id="roadSentence"></p>
+          <div class="doorsFoot">
+            <button class="quiet" id="again" type="button">ride again</button>
+          </div>
+        </div>
 
         <!-- gear up: the board only (the hair chips are gone, bushsk8r always wears the afro) -->
         <details class="dressUp">
@@ -97,44 +138,6 @@
           </fieldset>
         </details>
         <p class="keep" id="keep">ride in rhythm and dandelions grow.</p>
-
-        <!-- the two ways in -->
-        <section class="doors" id="doors" aria-labelledby="doorsTitle">
-          <h2 id="doorsTitle" tabindex="-1">two ways in</h2>
-          <ul class="plaques" role="list">
-            <li>
-              <a class="plaque tourist" href="collections/">
-                <span class="pName">tourist</span>
-                <span class="pSay">some studio highlights</span>
-                <span class="pGo">open the crate →</span>
-              </a>
-            </li>
-            <li>
-              <a class="plaque purist" href="https://gallery.sk8.studio" target="_blank" rel="noopener noreferrer" aria-describedby="purist-key">
-                <span class="pName">purist</span>
-                <span class="pSay" id="purist-key">the keyword is <strong>welcome</strong>.</span>
-                <span class="pGo">open the gallery ↗<span class="visually-hidden"> (opens in a new tab)</span></span>
-              </a>
-            </li>
-          </ul>
-          <!-- your road in: this visitor's own ride, as words and a strip. filled by entrance.js -->
-          <div class="roadIn" id="roadIn">
-            <h3 class="pixel">your road in</h3>
-            <div class="roadStrip" aria-hidden="true">
-              <div class="bar" id="roadBar"></div>
-              <ol class="stops">
-                <li>compost</li>
-                <li>analyse</li>
-                <li>edit</li>
-                <li>open source</li>
-              </ol>
-            </div>
-            <p id="roadSentence"></p>
-          </div>
-          <div class="doorsFoot">
-            <button class="quiet" id="again" type="button">ride again</button>
-          </div>
-        </section>
       </section>
     </main>
     <footer class="siteFoot">

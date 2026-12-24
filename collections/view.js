@@ -13,7 +13,7 @@ import {
   plainDate,
   things,
 } from "/api.js";
-import { findBoard, dyeOf } from "/collections/slugs.js";
+import { findBoard, assignSlugs, dyeOf } from "/collections/slugs.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACTS = ["intro", "complication", "confrontation", "resolution"];
@@ -252,7 +252,7 @@ async function readBoard(key) {
       return null;
     }
     const data = await getJSON(`/public/collections/${id}`);
-    return { ...data, slug: found?.slug };
+    return { ...data, slug: found?.slug, boards: collections };
   } catch (err) {
     if (err.status === 404) notFound();
     else {
@@ -289,20 +289,51 @@ function render({ collection, arrangement, items }) {
   $("tracksTitle").hidden = !count;
   $("legend").hidden = !(items ?? []).some((entry) => !entry.visible);
   status.hidden = true;
+  $("boardFoot").hidden = false;
+}
+
+// the next board in the crate's order, round to the first. a board that came
+// with the page has no list, so it is asked for after; a failure leaves the link out.
+async function nextBoard(id, boards) {
+  try {
+    boards ??= (await getJSON("/public/collections")).collections;
+    const at = boards.findIndex((b) => b.id === id);
+    if (at === -1 || boards.length < 2) return;
+    const next = (at + 1) % boards.length;
+    const link = $("nextBoard");
+    link.href = `/collections/${assignSlugs(boards)[next]}`;
+    link.textContent = `next board: ${boards[next].title} →`;
+    $("nextLine").hidden = false;
+  } catch {
+    // the board is already on the page; nothing to say
+  }
 }
 
 async function load() {
   const key = boardKey();
   if (!key) return notFound();
   // no await when the board came with the page: it is filled in at once
-  const data = carriedBoard() ?? (await readBoard(key));
+  const carried = carriedBoard();
+  const data = carried ?? (await readBoard(key));
   if (!data) return;
   // an old uuid link moves to the slug URL
   if (data.slug && key.toLowerCase() !== data.slug) {
     history.replaceState(null, "", `/collections/${data.slug}`);
   }
   render(data);
+  nextBoard(data.collection.id, data.boards);
+  // a board that came with the page is simply there: nothing to announce
+  if (!carried) $("ready").textContent = `board ready, ${things((data.items ?? []).length)}`;
 }
+
+// the sleeve's side only sticks while it fits under the top bar (cover.css)
+function fitSide() {
+  const side = $("head");
+  // 96: the 5rem it sticks at, and a little air below
+  side.classList.toggle("fits", side.offsetHeight + 96 <= innerHeight);
+}
+new ResizeObserver(fitSide).observe($("head"));
+addEventListener("resize", fitSide);
 
 catchSleeve();
 load();
