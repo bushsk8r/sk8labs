@@ -1,6 +1,6 @@
 // render-blocking classic script, loaded in <head> (CSP: no inline script).
-// marks the page as scripted and in the ride phase before first paint, so the two ways in
-// are never flashed; then arms a fallback so a failed entrance.js never strands the visitor.
+// marks the page as scripted and in the ride phase before first paint, so the ride is laid out
+// and the road's results stay hidden with no jump; then arms a fallback so a failed entrance.js never strands the visitor.
 (function () {
   var root = document.documentElement;
   root.classList.add("js");

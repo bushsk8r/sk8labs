@@ -2,6 +2,7 @@
 // without this script every section is simply on the page, and the bookmarks are jump links.
 
 const bookmarks = document.getElementById("bookmarks");
+const hero = document.querySelector("main > section.hero");
 const games = [...document.querySelectorAll("main > section.game")];
 
 function show(move) {
@@ -10,6 +11,8 @@ function show(move) {
 
   bookmarks.hidden = Boolean(open);
   for (const g of games) g.hidden = g !== open;
+  // the page's heading would only push an open game down: off screen, still there for screen readers
+  hero.classList.toggle("visually-hidden", Boolean(open));
 
   if (!move) return;
   // land on the game (or back on the bookmarks), for eyes and for screen readers

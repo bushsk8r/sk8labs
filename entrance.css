@@ -1,4 +1,4 @@
-/* the long road in: the home page's ride, ribbon and two ways in.
+/* the home page: the two ways in, then the long road in (ribbon and ride).
    loaded after cover.css: colours, fonts, --line, --wobble, --edge and the .rink, .rideBar,
    .pixel, .visually-hidden classes all come from there. */
 
@@ -26,6 +26,13 @@ main > section.entrance .head {
 
 .entrance .lead {
   font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.3rem);
+}
+
+/* what the studio is: its own row under the title and lead */
+.entrance .what {
+  flex-basis: 100%;
+  font-size: 1.05rem;
+  line-height: 1.4;
 }
 
 /* the distance ribbon: the four stages, filling in gold as you travel */
@@ -96,6 +103,13 @@ main > section.entrance .head {
   display: block;
 }
 
+/* on a phone the rink can be much narrower than the column, and the stage names would touch */
+@media (max-width: 519px) {
+  .ribbon {
+    width: 100%;
+  }
+}
+
 .entrance .rideBar {
   margin-top: 0.3rem;
   gap: 0 1.2rem;
@@ -128,11 +142,11 @@ main > section.entrance .head {
 
 /* the two ways in: plaques hung from the doorways */
 .doors {
-  margin-top: 16px;
+  margin-bottom: 1.4rem;
 }
 
 .doors h2 {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   padding: 0 0.2rem;
   font-family: var(--pixel);
   font-size: 0.8rem;
@@ -156,10 +170,10 @@ main > section.entrance .head {
 .js .plaques li::before {
   content: "";
   position: absolute;
-  top: -16px;
+  top: -12px;
   left: 50%;
   width: 3px;
-  height: 16px;
+  height: 12px;
   background: var(--ink);
 }
 
@@ -167,10 +181,9 @@ main > section.entrance .head {
   --accent: var(--clay);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.15rem;
   width: 100%;
-  min-height: 12rem;
-  padding: 1.5rem 0.9rem 0.9rem;
+  padding: 1.1rem 0.9rem 0.5rem;
   background: linear-gradient(var(--accent) 0 0.55rem, var(--cream) 0.55rem 0.7rem, var(--ink) 0.7rem);
   color: var(--cream);
   text-decoration: none;
@@ -195,7 +208,7 @@ main > section.entrance .head {
 
 .pName {
   font-family: var(--bubble);
-  font-size: clamp(1.7rem, 6vw, 2.4rem);
+  font-size: clamp(1.6rem, 6vw, 2rem);
   line-height: 1;
   color: var(--gold);
 }
@@ -213,7 +226,7 @@ main > section.entrance .head {
 
 .pGo {
   margin-top: auto;
-  padding-top: 0.5rem;
+  padding-top: 0.2rem;
   color: var(--gold);
   text-decoration: underline wavy 2px;
   text-underline-offset: 0.25em;
@@ -227,7 +240,6 @@ main > section.entrance .head {
 
 @media (max-width: 520px) {
   .plaque {
-    min-height: 11rem;
     padding-inline: 0.7rem;
   }
 
@@ -239,12 +251,12 @@ main > section.entrance .head {
 /* progressive enhancement: without script the page is the title, the two ways in, the footer */
 html:not(.js) .ribbon,
 html:not(.js) .rink,
-html:not(.js) .rideBar,
-html:not(.js) #again {
+html:not(.js) .rideBar {
   display: none;
 }
 
-html.js[data-phase="ride"] .doors {
+/* the road's results wait for the arrival (and never show without script) */
+html:not([data-phase="doors"]) .roadIn {
   display: none;
 }
 
@@ -252,7 +264,7 @@ html[data-phase="doors"] .rideBar {
   display: none;
 }
 
-.js[data-phase="doors"] .doors {
+.js[data-phase="doors"] .roadIn {
   animation: rise 0.35s ease-out;
 }
 
@@ -264,7 +276,7 @@ html[data-phase="doors"] .rideBar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js[data-phase="doors"] .doors {
+  .js[data-phase="doors"] .roadIn {
     animation: none;
   }
 
@@ -296,37 +308,40 @@ html[data-phase="doors"] .keep {
   position: relative;
 }
 
-.plaque.hasScraps {
-  padding-bottom: 2.1rem;
+/* room for them is always there, so nothing above the ride moves on arrival */
+.js .plaque {
+  padding-bottom: 1.4rem;
 }
 
 .pScraps {
   position: absolute;
   left: 0.9rem;
   right: 0.9rem;
-  bottom: 0.6rem;
+  bottom: 0.35rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
 }
 
 .pScraps i {
-  width: 10px;
-  height: 13px;
+  width: 8px;
+  height: 11px;
   border-radius: 2px 3px 2px 3px / 3px 2px 3px 2px;
   outline: 1px solid color-mix(in srgb, var(--cream) 70%, var(--ink));
 }
 
 /* your road in: the whole road as a thin strip, a gold dot per dandelion, and what the ride came to in words */
 .roadIn {
-  margin-top: 1.4rem;
+  width: var(--rinkW, 100%);
+  margin: 1rem auto 0;
 }
 
-.roadIn h3 {
+.roadIn h2 {
   margin: 0 0 0.5rem;
+  font-family: var(--pixel);
   font-size: 0.8rem;
   line-height: 1.3;
-  font-weight: 400;
+  color: var(--ink);
 }
 
 .roadStrip .bar {
@@ -360,11 +375,7 @@ html[data-phase="doors"] .keep {
   max-width: none;
 }
 
-html:not(.js) .roadIn {
-  display: none;
-}
-
-/* the foot: one quiet line under the doors */
+/* the foot: one quiet line */
 .siteFoot {
   max-width: 880px;
   margin: 0;

@@ -53,10 +53,11 @@
         <div class="dial" id="dial" hidden>
           <button class="dialStep" id="prev" type="button" aria-label="previous channel">◀</button>
           <div class="dialFace">
-            <ol class="dialStops" id="stops" aria-label="channels on air"></ol>
+            <!-- the ticks are for pointers only; the names below are the keyboard and screen reader stops -->
+            <ol class="dialStops" id="stops" aria-hidden="true"></ol>
           </div>
           <button class="dialStep" id="next" type="button" aria-label="next channel">▶</button>
-          <p class="pixel dialSay" id="dialSay"></p>
+          <ul class="dialNames" id="names" role="list" aria-label="channels on air"></ul>
           <p class="visually-hidden" id="dialLive" aria-live="polite"></p>
         </div>
 

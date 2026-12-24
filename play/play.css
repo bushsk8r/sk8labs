@@ -8,6 +8,11 @@ main > section.game {
   main > section.game { max-width: 1400px; }
 }
 
+/* the page heading is off screen while a game is open: no divider where it was */
+main > section.hero.visually-hidden ~ section.game {
+  border-top: 0;
+}
+
 .backRow {
   margin-bottom: 1rem;
 }

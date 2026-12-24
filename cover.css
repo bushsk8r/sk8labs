@@ -257,27 +257,35 @@ canvas {
   color: var(--clay);
 }
 
-/* the cover's radio link while the ride shows the tower on air (entrance.js):
-   a gold patch that comes and goes for 5s (4 × 1.25s = entrance.js AIR_MS — change both), then holds;
-   held from the start when motion is reduced, and when the studio comes back into view after the run */
+/* the cover's radio link while the ride shows the tower on air (entrance.js): an "on air" lamp
+   beside the plain link, so it never reads as the current page. it blinks for 5s
+   (4 × 1.25s = entrance.js AIR_MS — change both), then stays lit; lit from the start when motion
+   is reduced, and when the studio comes back into view after the run */
 .top nav a.onAir {
-  padding-inline: 0.6rem;
-  border-radius: 999px;
-  background: var(--gold);
+  gap: 0.35rem;
+}
+
+.top nav a.onAir::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--ember);
+  border: 2px solid currentColor;
+  border-radius: 50%;
   animation: onAirBlink 1.25s steps(1, end) 4;
 }
 
-.top nav a.onAir.airStill {
+.top nav a.onAir.airStill::before {
   animation: none;
 }
 
 @keyframes onAirBlink {
-  0% { background: var(--gold); }
-  50% { background: transparent; }
+  0% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .top nav a.onAir {
+  .top nav a.onAir::before {
     animation: none;
   }
 }
@@ -725,11 +733,6 @@ a.ticket:hover {
   cursor: pointer;
 }
 
-.dialStop:focus-visible {
-  outline: 3px solid var(--cream);
-  outline-offset: -5px;
-}
-
 .dialTick {
   width: 4px;
   height: 14px;
@@ -737,8 +740,7 @@ a.ticket:hover {
   border-radius: 2px;
 }
 
-.dialStop:hover .dialTick,
-.dialStop:focus-visible .dialTick {
+.dialStop:hover .dialTick {
   height: 20px;
 }
 
@@ -754,12 +756,47 @@ a.ticket:hover {
   transition: transform 0.15s ease-out;
 }
 
-.dialSay {
+/* every station by name under the dial; many of them scroll inside the list */
+ul.dialNames {
   grid-column: 1 / -1;
-  text-align: center;
-  min-height: 1.4em;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  max-height: 12rem;
+  overflow-y: auto;
   min-width: 0;
+  margin: 0;
+  padding: 6px;
+}
+
+.dialNames li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dialName {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: var(--wobble);
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.dialName:focus-visible {
+  outline-offset: 2px;
+}
+
+.dialName[aria-current="true"] {
+  background: var(--gold);
+  text-decoration: underline wavy 2px;
+  text-underline-offset: 0.25em;
 }
 
 /* --way: 1 the dial turned right, -1 left (radio.js). never slides further than the page's own edge */
@@ -1751,6 +1788,18 @@ a.sleeve:is(.dye0, .dye2):hover { color: var(--cream); }
 
 .joinNudge a {
   color: var(--clay);
+}
+
+/* the foot of a board: the way on (view.js) */
+.boardFoot {
+  margin-top: 1.5rem;
+}
+
+.boardFoot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
 }
 
 .liner {

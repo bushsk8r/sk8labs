@@ -8,7 +8,7 @@
 //                     the afro fallen in flow) stays for good
 //   animals         — flow brings company: a deer follows by day, a coyote by night.
 //                     (the document's bear, and the day ending at it, are left out on purpose)
-//   no words        — nothing written over the canvas; the help line is for screen readers only
+//   no words        — nothing written over the canvas; one help line sits under it
 // No scores, no levels: nothing here counts up for the player.
 //
 // Its own forest: the save is apart from the cover's (cover.js is not touched).
@@ -510,7 +510,9 @@ function draw(now) {
 // ---------- the words, which fall away ----------
 
 const HELP = () =>
-  touch ? "tap to kick. keep a steady beat." : "click or press space to kick. keep a steady beat.";
+  touch
+    ? "tap the path to kick. keep a steady beat."
+    : "click the path to kick, or tab to it and press space. keep a steady beat.";
 const shown = { word: null, hint: null, hintSeen: null, clockSeen: null, night: null };
 
 function sync(name, night) {

@@ -236,7 +236,7 @@ function drawBuilding(ox, lit, sky) {
 }
 
 // ---- the radio tower on the studio's roof (radio/): it always stands; while a purist has a channel on air
-// (GET /public/radio) it sends out waves, and once the studio is in view the nav's radio link blinks ----
+// (GET /public/radio) it sends out waves, and once the studio is in view the nav's radio link gets a blinking lamp ----
 let onAir = false;
 // the waves and the nav's blink play for AIR_MS from the moment the studio comes into view, then hold still
 // (the reduced-motion look); the nav's run is timed in cover.css (.onAir: 4 × 1.25s) — change both
@@ -627,7 +627,7 @@ const countdown = (n) => "studio, " + n + (n === 1 ? " kick" : " kicks");
 function setHint() {
   const last = state.phase === "ride" && state.stage === STAGES.length - 1;
   const text = last ? countdown(kicksLeft(T - state.dist)) + ". keep a steady beat."
-    : arrived ? "you know the way. skip the ride"
+    : arrived ? (touch ? "you know this road. tap the rink to ride it again." : "you know this road. click the rink or press space to ride it again.")
     : touch ? "tap the rink to kick. keep a steady beat." : "click the rink or press space to kick. keep a steady beat.";
   if (hint.textContent !== text) hint.textContent = text;
 }
@@ -652,8 +652,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ---- the arrival ----
-const doorsTitle = document.getElementById("doorsTitle");
+const roadTitle = document.getElementById("roadTitle"), skipBtn = document.getElementById("skipBtn");
 function showDoors(now) {
+  // asked first: what follows disables or hides the ride's controls. a visitor who has moved on keeps their place
+  const atRide = [document.body, rinkBtn, skipBtn].includes(document.activeElement);
+  const rink = rinkBtn.getBoundingClientRect(), rinkInView = rink.bottom > 0 && rink.top < innerHeight;
   state.phase = "doors"; state.arrive = state.arrive || { t: 99 };
   state.dist = T; state.v = 0; state.lit = 4; state.riderX = CENTRE; state.flow = 0;
   state.stumbleAt = -1; state.kickAt = -1;
@@ -664,15 +667,16 @@ function showDoors(now) {
   draw(now ?? performance.now()); news();
   document.documentElement.dataset.phase = "doors";
   rinkBtn.disabled = true;
-  say("the studio door. two ways in: tourist, open the crate, or purist, open the gallery.");
-  doorsTitle.focus();
+  say("you are at the studio. " + document.getElementById("roadSentence").textContent + " the two ways in, tourist and purist, are at the top of the page.");
+  if (!atRide) return;
+  roadTitle.focus({ preventScroll: true });
+  if (rinkInView) roadTitle.parentElement.scrollIntoView({ block: "nearest" }); // the least scroll that shows it
 }
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 function buildRoadIn() {
   const colours = state.carry.map((c) => c.c);
   const tourist = document.querySelector(".plaque.tourist");
   tourist.querySelector(".pScraps")?.remove();
-  tourist.classList.toggle("hasScraps", colours.length > 0);
   if (colours.length) { // the same scraps, same colours, pinned along the plaque's foot
     const row = document.createElement("span");
     row.className = "pScraps"; row.setAttribute("aria-hidden", "true");
@@ -701,7 +705,7 @@ function again() {
   say("back at the start of the road. compost.");
   rinkBtn.focus();
 }
-document.getElementById("skipBtn").addEventListener("click", finish);
+skipBtn.addEventListener("click", finish);
 document.getElementById("again").addEventListener("click", again);
 
 document.addEventListener("visibilitychange", () => {
